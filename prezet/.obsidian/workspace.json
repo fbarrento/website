@@ -11,10 +11,14 @@
             "id": "50f888583a214cdc",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "content/testing/01-stop-writing-arrays/index.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "New tab"
+              "title": "index"
             }
           }
         ]
@@ -167,6 +171,19 @@
   },
   "active": "50f888583a214cdc",
   "lastOpenFiles": [
+    "content/articles/packages/02-data-factory-package/index.md",
+    "content/testing/01-stop-writing-arrays/index.md",
+    "content/articles/packages/01-laravel-cloud-sdk/index.md",
+    "images/writing-tests-in-laravel.webp",
+    "images/francisco-with-trevo.webp",
+    "images/francisco.webp",
+    "images/testing/01-stop-writing-arrays-hero.webp",
+    "content/pages/sponsor.md",
+    "backup/laravel-middleware.md",
+    "backup/laravel-events.md",
+    "backup/laravel-artisan.md",
+    "backup/eloquent-basics.md",
+    "backup/blade-templating.md",
     "images/project/sdk/laravel-cloud-sdk/php-sdk-x.webp",
     "images/project/sdk/laravel-cloud-sdk/php-sdk-website.webp",
     "images/project/sdk/laravel-cloud-sdk/php-sdk-linkedin.webp",
@@ -187,30 +204,18 @@
     "images/sdk/laravel-cloud-sdk/php-sdk-x.webp",
     "images/sdk/laravel-cloud-sdk/php-sdk-website.webp",
     "images/sdk/laravel-cloud-sdk/php-sdk-linkedin.webp",
-    "images/article/build-a-fully-typed-laravel-cloud-sdk-a-learning-journey-x.webp",
-    "images/article/build-a-fully-typed-laravel-cloud-sdk-a-learning-journey-website.webp",
-    "images/article/build-a-fully-typed-laravel-cloud-sdk-a-learning-journey-linkedin.webp",
-    "images/ogimages/2025-11-08-build-a-fully-typed-laravel-cloud-sdk-a-learning-journey.webp",
     "content/2025-11-08-build-a-fully-typed-laravel-cloud-sdk-a-learning-journey.md",
     "content/2025-11-02-stop-writing-arrays-in-your-tests-laravel-factories-for-data-objects.md",
     "backup/testing/index.md",
-    "content/pages/sponsor.md",
     "content/blocks/about.md",
-    "backup/blade-templating.md",
     "pages/sponsor.md",
     "content/laravel-data-factories-1.md",
     "backup/laravel-vite.md",
     "backup/laravel-validation.md",
     "backup/laravel-routing.md",
     "backup/laravel-queues.md",
-    "backup/laravel-middleware.md",
-    "backup/laravel-events.md",
-    "backup/eloquent-basics.md",
-    "backup/laravel-artisan.md",
     "backup/testing/laravel-testing.md",
     "backup/testing/laravel-mocking.md",
-    "backup/testing/laravel-fakes.md",
-    "backup/testing/laravel-database-testing.md",
-    "content/laravel-events.md"
+    "backup/testing/laravel-fakes.md"
   ]
 }
