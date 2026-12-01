@@ -81,3 +81,9 @@ it('carries the excerpt, category and lowercase tags', function (): void {
         ->and($first->category)->toBe('testing')
         ->and($first->tags)->toBe(['php']);
 });
+
+it('names a post after its file when it is not an index file', function (): void {
+    publishPost('flat', '2025-11-30', attributes: ['filepath' => 'content/articles/03-flat-file.md']);
+
+    expect(resolve(Writing::class)->latest(1)->first()->path)->toBe('~/writing/flat-file.md');
+});
