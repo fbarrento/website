@@ -155,6 +155,27 @@ document.addEventListener('alpine:init', () => {
             setTimeout(() => (this.swiped = false), 0);
         },
 
+        // Wheel and trackpad: horizontal scroll (or a plain vertical wheel) moves one card per ~60px.
+        wheelSum: 0,
+        wheelTimer: null,
+
+        wheel(event) {
+            const scale = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? 800 : 1;
+            const dx = event.deltaX * scale;
+            const dy = event.deltaY * scale;
+            const delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+            if (!delta) return;
+
+            event.preventDefault();
+            clearTimeout(this.wheelTimer);
+            this.wheelTimer = setTimeout(() => (this.wheelSum = 0), 160);
+
+            this.wheelSum += delta;
+            if (Math.abs(this.wheelSum) < 60) return;
+            this.move(this.wheelSum > 0 ? 1 : -1);
+            this.wheelSum = 0;
+        },
+
         pick(i) {
             if (this.swiped) return;
             if (i !== this.index) {
