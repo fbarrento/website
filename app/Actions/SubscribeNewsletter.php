@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Services\Brevo;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 
-final readonly class SubscribeNewsletter implements ShouldQueue
+final readonly class SubscribeNewsletter
 {
     public function __construct(private Brevo $brevo) {}
 
     /**
      * @throws ConnectionException
+     * @throws RequestException
      */
     public function handle(string $email): void
     {
+        $this->brevo->createContact($email);
 
-        $this->brevo->CreateContact($email);
         info('Newsletter subscribed');
-
     }
 }
