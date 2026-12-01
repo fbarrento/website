@@ -522,4 +522,12 @@
     .om [data-quiet-focus]:focus-visible {
         outline: none;
     }
+
+    /* Phone bar: the search and theme buttons are glyph-only, so the glyphs need to read at a glance. */
+    @media (max-width: 600px) {
+        .om-bar-icon {
+            font-size: 28px;
+            line-height: 1;
+        }
+    }
 }
