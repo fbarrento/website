@@ -1,0 +1,297 @@
+/*
+ * Barrento OS components.
+ * Ported verbatim from docs/design/components/bundle.css: keep the two in sync.
+ * Every value comes from tokens.css; themes switch with <html data-theme="…">.
+ * Blade wrappers live in resources/views/components/os/.
+ */
+@layer components {
+    .om{background:var(--bg);color:var(--text);font-family:var(--font-mono);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+    .om *{box-sizing:border-box}
+    .om a{color:var(--text);text-decoration:none}
+    .om a:hover{color:var(--accent)}
+    .om :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .om ::selection{background:var(--accent);color:var(--on-accent)}
+    .om ::placeholder{color:var(--text-muted)}
+    .om-muted{color:var(--text-muted)}
+    .om-accent{color:var(--accent)}
+    .om-key{color:var(--accent-2)}
+    
+    /* Top bar (Waybar) */
+    .om-bar{height:var(--bar-height);padding:0 10px;display:flex;align-items:center;gap:16px;background:var(--window);font-size:13px;white-space:nowrap;overflow:hidden}
+    .om-ws{display:flex;gap:2px}
+    .om-ws a{min-width:28px;height:26px;padding:0 8px;display:flex;align-items:center;justify-content:center}
+    .om-ws a:hover{background:var(--border);color:var(--text)}
+    .om-ws a[aria-current]{background:var(--accent);color:var(--on-accent);font-weight:700}
+    .om-bar-clock{margin:0 auto;font-weight:500}
+    .om-bar-btn{height:26px;padding:0 10px;background:transparent;border:0;color:var(--text);font:inherit;cursor:pointer}
+    .om-bar-btn:hover{color:var(--accent)}
+    @media (max-width:1000px){.om-bar>.om-bar-hint{display:none}}
+    @media (max-width:600px){.om-bar{height:var(--bar-height-mobile);gap:4px;padding:0 2px 0 8px}.om-bar-btn{min-width:var(--touch-target);height:var(--touch-target);padding:0}.om-bar-hint{display:none}}
+    
+    /* Tiling and windows */
+    .om-tiles{padding:var(--gap-window);display:grid;gap:var(--gap-window);grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+    .om-window{background:var(--window);border:var(--border-window) solid var(--border);border-radius:var(--radius-none);min-width:0}
+    .om-window.is-focused{border-color:var(--accent)}
+    .om-window-body{padding:var(--pad-window);display:flex;flex-direction:column;gap:var(--gap-stack)}
+    .om-window-sm .om-window-body{padding:var(--pad-window-sm);gap:10px}
+    @media (max-width:600px){.om-tiles{grid-template-columns:1fr;padding:var(--gap-window-mobile);gap:var(--gap-window-mobile)}.om-window-body{padding:var(--pad-window-sm)}}
+    
+    /* Prompt: a command and its output */
+    .om-prompt{color:var(--text-muted);font-size:inherit}
+    .om-prompt::before{content:"❯ "}
+    .om-cursor{display:inline-block;width:.55em;height:.8em;margin-left:.06em;background:var(--accent);vertical-align:-.03em;animation:om-blink 1.1s steps(1) infinite}
+    @keyframes om-blink{50%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){.om-cursor{animation:none}}
+    
+    /* Fastfetch */
+    .om-fetch{display:flex;gap:32px;align-items:flex-start}
+    .om-portrait{flex:0 0 auto;width:300px;aspect-ratio:600/560;background:var(--accent);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+    .om-fetch-info{display:flex;flex-direction:column;font-size:15px;line-height:1.75;min-width:0}
+    .om-fetch-info dl{margin:0;display:grid;grid-template-columns:max-content 1fr;column-gap:1.2em}
+    .om-fetch-info dt{color:var(--accent-2)}
+    .om-fetch-info dd{margin:0}
+    .om-swatches{display:flex;margin-top:12px}
+    .om-swatches span{width:28px;height:18px}
+    @media (max-width:600px){.om-fetch{flex-direction:column}.om-portrait{width:100%}}
+    
+    /* Post cover: the thumbnail is the post's signature command or line of code */
+    .om-cover{aspect-ratio:16/10;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:var(--window);border:var(--border-window) solid var(--border)}
+    .om-cover-path,.om-cover-tag{font-size:12px;color:var(--text-muted)}
+    .om-cover-code{font-size:19px;font-weight:700;line-height:1.4;color:var(--accent);overflow-wrap:anywhere}
+    .om-cover-code .om-muted{font-weight:400}
+    .om-cover.is-sm{aspect-ratio:auto;height:84px;padding:10px;justify-content:flex-end;background:var(--bg);border-width:1px}
+    .om-cover.is-sm .om-cover-code{font-size:11px}
+    
+    /* Post card */
+    .om-card{display:flex;flex-direction:column;gap:14px}
+    .om-card-date{font-size:13px;color:var(--text-muted)}
+    .om-card-title{font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+    .om-card:hover .om-card-title{color:var(--accent)}
+    .om-card:hover .om-cover{border-color:var(--accent)}
+    
+    /* Post row (the ~/writing window) */
+    .om-row{padding:12px 20px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+    .om-row-title{font-weight:700;line-height:1.35}
+    .om-row:hover .om-row-title{color:var(--accent)}
+    
+    /* Project list (ls -la) */
+    .om-ls a{padding:13px 8px;display:grid;grid-template-columns:120px 210px minmax(0,1fr);gap:16px;border-top:1px solid var(--border);font-size:14px}
+    .om-ls a:last-child{border-bottom:1px solid var(--border)}
+    .om-ls a:hover{background:var(--window);color:var(--text)}
+    .om-ls .perm{color:var(--text-muted)}
+    .om-ls .name{color:var(--accent);font-weight:700}
+    @media (max-width:600px){.om-ls a{grid-template-columns:1fr;gap:0}.om-ls .perm{display:none}}
+    
+    /* now.log */
+    .om-log{display:flex;flex-direction:column;gap:8px;font-size:14px}
+    .om-log .t-build{color:var(--green)}.om-log .t-lead{color:var(--yellow)}.om-log .t-home{color:var(--accent-2)}
+    
+    /* Neovim status line */
+    .om-status{height:26px;display:flex;align-items:center;gap:12px;font-size:12px;background:var(--bg)}
+    .om-status .mode{height:100%;padding:0 12px;display:flex;align-items:center;background:var(--accent);color:var(--on-accent);font-weight:800}
+    .om-status .end{margin-left:auto;padding-right:12px;color:var(--text-muted)}
+    
+    /* Frontmatter */
+    .om-frontmatter{padding:14px 18px;border-left:2px solid var(--border);background:var(--bg);font-size:13px;line-height:1.8;color:var(--text-muted)}
+    .om-frontmatter b{font-weight:400;color:var(--accent-2)}
+    
+    /* Code block */
+    .om-code{border:1px solid var(--border);background:var(--bg)}
+    .om-code-head{height:36px;padding:0 6px 0 14px;display:flex;align-items:center;border-bottom:1px solid var(--border);font-size:12px;color:var(--text-muted)}
+    .om-code-head button{margin-left:auto;height:26px;padding:0 10px;background:transparent;border:1px solid var(--text-muted);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+    .om-code pre{margin:0;padding:14px 14px 16px 0;font:inherit;font-size:14px;line-height:1.75;overflow-x:auto;counter-reset:ln}
+    .om-code .ln{display:block;position:relative;padding-left:3.4em;white-space:pre}
+    .om-code .ln::before{counter-increment:ln;content:counter(ln);position:absolute;left:0;width:2.2em;text-align:right;color:var(--text-muted)}
+    .om-code-foot{padding:8px 14px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted)}
+    .om-code .k{color:var(--accent-2)}.om-code .s{color:var(--green)}.om-code .f{color:var(--accent);font-weight:700}.om-code .n{color:var(--yellow)}.om-code .c{color:var(--text-muted);font-style:italic}
+    
+    /* Subscribe */
+    .om-subscribe{padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--window);border:var(--border-window) solid var(--accent)}
+    .om-input{height:46px;padding:0 12px;background:var(--bg);border:1px solid var(--text-muted);border-radius:var(--radius-none);color:var(--text);font:inherit;font-size:15px}
+    .om-btn{height:46px;padding:0 22px;background:var(--accent);border:0;border-radius:var(--radius-none);color:var(--on-accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+    
+    /* Launcher (Walker) */
+    .om-launcher{width:640px;max-width:100%;background:var(--window);border:var(--border-window) solid var(--accent);box-shadow:var(--shadow-overlay)}
+    .om-launcher-q{display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--border)}
+    .om-launcher-q input{flex:1 1 auto;min-width:0;height:56px;background:transparent;border:0;color:var(--text);font:inherit;font-size:17px;outline:none}
+    .om-launcher-q label{color:var(--accent);font-weight:700}
+    .om-esc{height:32px;padding:0 8px;background:transparent;border:1px solid var(--text-muted);color:var(--text-muted);font:inherit;font-size:12px;cursor:pointer}
+    .om-hit{padding:10px 16px;display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:baseline}
+    .om-hit:hover,.om-hit:focus-visible,.om-hit[aria-selected="true"]{background:var(--border);color:var(--text)}
+    .om-hit .kind{font-size:12px;color:var(--accent-2)}
+    .om-hit .meta{display:block;font-size:12px;color:var(--text-muted)}
+    
+    /* Theme picker: each card paints in its own theme via data-theme */
+    .om-picker{padding:20px;background:var(--window);border:var(--border-window) solid var(--accent);box-shadow:var(--shadow-overlay)}
+    .om-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .om-theme{padding:14px;display:flex;flex-direction:column;gap:12px;text-align:left;background:var(--window);border:var(--border-window) solid var(--border);color:var(--text);font:inherit;cursor:pointer}
+    .om-theme[aria-pressed="true"]{border-color:var(--accent)}
+    .om-theme .word{font-size:24px;font-weight:800;letter-spacing:-.04em;color:var(--accent)}
+    .om-theme .strip{display:flex}.om-theme .strip span{flex:1;height:14px}
+    @media (max-width:600px){.om-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+    /*
+    |--------------------------------------------------------------------------
+    | Site adjustments (not in bundle.css)
+    |--------------------------------------------------------------------------
+    |
+    | Fixes for widths the design's mockups don't cover. Keep the port above
+    | identical to docs/design/components/bundle.css and put changes here.
+    |
+    */
+
+    /* Window bodies are size containers so content (the name) scales to the
+       space inside the padding, not to the whole window. */
+    .om-window-body {
+        container-type: inline-size;
+    }
+
+    /* The name: display type, fitted to its window between 36px and 72px. */
+    .om-name {
+        font-size: clamp(36px, 18cqi, 72px);
+        line-height: 0.95;
+        font-weight: 800;
+        letter-spacing: -0.055em;
+        color: var(--accent);
+        white-space: nowrap;
+    }
+
+    /* The status line never wraps; the file name gives way first. */
+    .om-status {
+        white-space: nowrap;
+        overflow: hidden;
+        min-width: 0;
+    }
+    .om-status > span:nth-child(2) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+    }
+
+    /* Between 600px and 800px the bar has no room for button labels. */
+    @media (max-width: 800px) {
+        .om-bar .om-bar-hint {
+            display: none;
+        }
+    }
+
+    /* Phones: the clock drops "· Portugal", then the date, so the bar never clips. */
+    @media (max-width: 600px) {
+        .om-bar-tz {
+            display: none;
+        }
+    }
+    @media (max-width: 480px) {
+        .om-bar-date {
+            display: none;
+        }
+    }
+
+    /* A thinner cursor than the design's 0.55em block. Tune --om-cursor-width. */
+    .om-cursor {
+        width: var(--om-cursor-width, 0.3em);
+    }
+
+    /* The portrait shares a window with the facts: cap it at 40% of the window body. */
+    .om-portrait {
+        width: min(300px, 40cqi);
+    }
+    @media (max-width: 600px) {
+        .om-portrait {
+            width: 100%;
+        }
+    }
+
+    /* Bodies fill their window, so a status line with mt-auto sits on the bottom edge. */
+    .om-window {
+        display: flex;
+        flex-direction: column;
+    }
+    .om-window-body {
+        flex: 1 1 auto;
+    }
+
+    /* Two columns get too narrow for the fetch facts and post rows below 900px:
+       stack the windows there, keeping desktop gaps until the 600px phone rules. */
+    @media (max-width: 900px) {
+        .om-tiles {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    /* Rendered markdown inside a window or section (e.g. about.txt): body type, accent links. */
+    .om-text {
+        display: flex;
+        flex-direction: column;
+        gap: 1em;
+        max-width: var(--measure-prose);
+    }
+    .om-text :where(p, ul, ol) {
+        margin: 0;
+    }
+    .om-text :where(ul) {
+        padding-left: 1.5em;
+        list-style: "─ ";
+    }
+    .om-text :where(strong) {
+        color: var(--text);
+        font-weight: 700;
+    }
+    /* Underlined links in prose: `.om-text a` matches `.om a` (which removes underlines) and wins by coming later. */
+    .om-text a,
+    .om-fetch-info dd a {
+        text-decoration: underline;
+        text-decoration-color: var(--text-muted);
+        text-underline-offset: 4px;
+    }
+    .om-text a:hover,
+    .om-fetch-info dd a:hover {
+        text-decoration-color: var(--accent);
+    }
+
+    /* ~/writing rows: short title and code-only cover on desktop… */
+    .om-row-full,
+    .om-cover.is-sm .om-cover-path {
+        display: none;
+    }
+    /* …on phones each row becomes a stacked card: wide cover with its file name, full title. */
+    @media (max-width: 600px) {
+        .om-row {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+            padding: 12px 16px;
+        }
+        .om-row + .om-row {
+            border-top: 1px solid var(--border);
+        }
+        .om-row .om-cover.is-sm {
+            height: auto;
+            aspect-ratio: 16 / 7;
+            padding: 14px;
+            justify-content: space-between;
+        }
+        .om-row .om-cover.is-sm .om-cover-path {
+            display: block;
+            font-size: 11px;
+        }
+        .om-row .om-cover.is-sm .om-cover-code {
+            font-size: 15px;
+            font-weight: 800;
+        }
+        .om-row-short {
+            display: none;
+        }
+        .om-row-full {
+            display: inline;
+        }
+        .om-row-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        /* The phone bar has room for workspaces 1–4; "about" is the footer just below. */
+        .om-ws a:nth-child(5) {
+            display: none;
+        }
+    }
+}

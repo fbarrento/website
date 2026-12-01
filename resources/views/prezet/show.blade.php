@@ -29,7 +29,7 @@
             <div class="mb-10">
                 <li class="flex items-center dark:text-white">
                     @if ($document->category)
-                        <a href="{{ route('prezet.show', ['slug' => strtolower($document->category)]) }}">
+                        <a href="{{ route('prezet.index', ['category' => strtolower($document->category)]) }}">
                             {{ $document->category }}
                         </a>
                     @endif

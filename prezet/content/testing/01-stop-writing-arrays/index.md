@@ -10,6 +10,7 @@ tags:
   - data-objects
   - tests
 slug: stop-writing-arrays-in-your-tests-laravel-factories-for-data-objects
+cover: '$people = PersonData::factory()->count(54)->make();'
 ---
 
 ---

@@ -17,4 +17,11 @@ final class ExtendedFrontmatterData extends FrontmatterData
 
     #[Rules(['nullable', 'string', 'in:default,vibrant'])]
     public ?string $theme = null;
+
+    /**
+     * The post's signature line of code, shown as its cover. Quote it from the post;
+     * start shell commands with "$ ". Without one, the cover shows `cat` of the file.
+     */
+    #[Rules(['nullable', 'string'])]
+    public ?string $cover = null;
 }

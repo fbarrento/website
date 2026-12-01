@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Http;
+use Livewire\Livewire;
+
+it('renders every home section in order', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSeeInOrder([
+            'whoami',
+            '<h1 class="om-name">Francisco<br />Barrento',
+            'fastfetch',
+            'cat about.txt',
+            'ls ~/elsewhere',
+            '~/writing',
+            'tail -f now.log',
+            'id="writing"',
+            'id="projects"',
+            'id="subscribe"',
+            '<footer id="about"',
+            'inspired by',
+        ], false);
+});
+
+it('shows the facts, now.log and projects from config/home.php', function () {
+    config()->set('home.facts', ['os' => 'Testland']);
+    config()->set('home.now', [['home', 'a true line']]);
+    config()->set('home.projects', [
+        ['name' => 'thing', 'href' => 'https://example.com/thing', 'description' => 'does stuff', 'external' => true],
+        ['name' => 'local', 'href' => '/local', 'description' => 'lives here', 'wip' => true],
+    ]);
+
+    $this->get('/')
+        ->assertSeeInOrder(['<dt>os</dt>', '<dd>Testland</dd>'], false)
+        ->assertSee('a true line')
+        ->assertSeeInOrder(['lrwxr-xr-x', 'thing ↗', '-&gt; does stuff'], false)
+        ->assertSeeInOrder(['drwxr-xr-x', 'local/', 'lives here', '[wip]'], false);
+});
+
+it('shows the about text and elsewhere links from config/home.php', function () {
+    config()->set('home.about', ['A short and **true** about line.', 'See [this](https://example.com/x).']);
+    config()->set('home.elsewhere', ['github' => 'https://github.com/someone']);
+
+    $this->get('/')
+        ->assertSee('<p>A short and <strong>true</strong> about line.</p>', false)
+        ->assertSee('<a href="https://example.com/x">this</a>', false)
+        ->assertSee('href="https://github.com/someone"', false)
+        ->assertSee('github/ ↗');
+});
+
+it('has a single title tag', function () {
+    expect(mb_substr_count($this->get('/')->getContent(), '<title>'))->toBe(1);
+});
+
+it('renders the barrento os subscribe form', function () {
+    Livewire::test('newsletter.subscribe', ['variant' => 'os'])
+        ->assertSee('email&gt;', false)
+        ->assertSee('[ enter ]')
+        ->assertSee('class="om-input', false);
+});
+
+function fakeBrevo(): void
+{
+    config()->set('services.brevo.url', 'https://brevo.test');
+    config()->set('services.brevo.api_key', 'test-key');
+    Http::fake();
+}
+
+it('keeps the thank-you message and variant after subscribing', function () {
+    fakeBrevo();
+
+    // Needs network: the email rule checks the domain's DNS.
+    Livewire::test('newsletter.subscribe', ['variant' => 'os'])
+        ->set('email', 'someone@laravel.com')
+        ->call('subscribe')
+        ->assertHasNoErrors()
+        ->assertSet('subscribed', true)
+        ->assertSet('variant', 'os')
+        ->assertSet('email', '')
+        ->assertSee('subscribed. check your inbox to confirm.');
+
+    Http::assertSent(fn ($request) => $request['email'] === 'someone@laravel.com');
+});
+
+it('ignores bots that fill the honeypot', function () {
+    fakeBrevo();
+
+    Livewire::test('newsletter.subscribe')
+        ->set('honeypot', 'i am a bot')
+        ->set('email', 'someone@laravel.com')
+        ->call('subscribe')
+        ->assertSet('subscribed', false);
+
+    Http::assertNothingSent();
+});

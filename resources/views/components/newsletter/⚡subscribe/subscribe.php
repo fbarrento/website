@@ -8,6 +8,7 @@ use App\Rules\UnauthorizedEmailDomains;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use JetBrains\PhpStorm\NoReturn;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -18,6 +19,10 @@ new class extends Component
     public string $honeypot = '';
 
     public bool $subscribed = false;
+
+    /** 'default' for the classic card, 'os' for the Barrento OS Subscribe box. */
+    #[Locked]
+    public string $variant = 'default';
 
     private SubscribeNewsletter $subscribeNewsletter;
 
@@ -62,7 +67,8 @@ new class extends Component
             'track' => app()->environment('production'),
         ]);
 
-        $this->reset();
+        // Only clear the inputs: reset() would also wipe $subscribed and $variant.
+        $this->reset('email', 'honeypot');
 
     }
 

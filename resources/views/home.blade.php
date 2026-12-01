@@ -1,107 +1,105 @@
 @php
-    use Illuminate\Support\Collection;
-    use Prezet\Prezet\Data\DocumentData;
+    /** @var array $author */
+    /** @var \Prezet\Prezet\Data\DocumentData|null $about */
+    /** @var \Illuminate\Support\Collection<int, \App\Writing\PostSummary> $posts */
+    /** @var int $postCount */
 @endphp
 
-@php
-    /* @var array $author */
-    /* @var DocumentData|null $aboutPage */
-    /* @var Collection<int,DocumentData> $latestPosts */
-@endphp
-
-<x-prezet.template>
+<x-os.layout :workspace="1">
     @seo([
         'title' => $author['name'] ?? config('app.name', 'Laravel'),
-        'description' => $aboutPage?->frontmatter->excerpt ?? 'Personal website and blog',
+        'description' => $about?->frontmatter->excerpt ?? 'Personal website and blog',
         'url' => route('home'),
         'image' => '/storage/images/francisco.webp',
     ])
 
-    <main class="mx-auto max-w-6xl pt-12 sm:pt-16 lg:pt-20">
-        <div class="flex flex-col space-y-16">
-            @if ($aboutPage)
-                <section>
-                    <div
-                        class="prose prose-green prose-h1:font-light prose-p:mb-4 prose-h1:text-3xl dark:prose-invert max-w-none"
-                    >
-                        {!! $aboutPage->content !!}
-                    </div>
-                </section>
-            @endif
-
-            {{-- Latest Posts Section --}}
-            <section>
-                <div class="mb-8 flex items-center justify-between">
-                    <h2 class="text-2xl font-bold text-black sm:text-3xl dark:text-white">Latest Posts</h2>
-                    <a
-                        href="{{ route('prezet.index') }}"
-                        class="text-sm text-gray-600 transition-colors hover:text-black dark:text-gray-400 dark:hover:text-white"
-                    >
-                        View all →
-                    </a>
+    {{-- The desktop: one viewport tall under the bar. Dwindle: terminal left, writing and now.log right. --}}
+    <x-os.tiles id="top" class="min-[901px]:min-h-[calc(100svh-var(--bar-height))] min-[901px]:grid-rows-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <x-os.window label="Terminal" focused class="row-span-2 min-[901px]:[&>.om-window-body]:px-8">
+            <x-os.prompt>whoami</x-os.prompt>
+            <x-os.name tag="h1">Francisco<br />Barrento</x-os.name>
+            <x-os.prompt class="mt-1.5">fastfetch</x-os.prompt>
+            <x-os.fetch :facts="config('home.facts')" />
+            <div class="flex flex-col gap-2">
+                <x-os.prompt>cat about.txt</x-os.prompt>
+                <div class="om-text max-w-[80ch] gap-3 text-base leading-[1.65]">
+                    @foreach (config('home.about') as $paragraph)
+                        <p>{!! trim(Str::inlineMarkdown($paragraph, ['html_input' => 'escape'])) !!}</p>
+                    @endforeach
                 </div>
+            </div>
+            <div class="mt-auto flex flex-col gap-2 text-[14px]">
+                <x-os.prompt>ls ~/elsewhere</x-os.prompt>
+                <nav class="flex flex-wrap gap-x-7 gap-y-1" aria-label="Elsewhere">
+                    @foreach (config('home.elsewhere') as $name => $href)
+                        <a href="{{ $href }}" rel="me noopener" class="max-sm:flex max-sm:min-h-10 max-sm:items-center">{{ $name }}/ ↗</a>
+                    @endforeach
+                </nav>
+            </div>
+        </x-os.window>
 
-                @if ($latestPosts->count() > 0)
-                    <div class="space-y-8">
-                        @foreach ($latestPosts as $post)
-                            <article
-                                class="border-b border-[#e3e3e0] pb-8 last:border-0 last:pb-0 dark:border-[#3E3E3A]"
-                            >
-                                <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-                                    <div class="flex-1">
-                                        @if ($post->category)
-                                            <a
-                                                href="{{ route('prezet.index', ['category' => strtolower($post->category)]) }}"
-                                                class="mb-2 inline-block text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400"
-                                            >
-                                                {{ $post->category }}
-                                            </a>
-                                        @endif
+        <x-os.window label="Latest writing" sm class="[&_.om-window-body]:gap-0 [&_.om-window-body]:p-0">
+            <div class="om-muted text-meta flex justify-between px-5 pt-3.5 pb-1.5 max-sm:px-4 max-sm:text-small">
+                <span>~/writing</span>
+                <span>{{ $postCount }} {{ Str::plural('file', $postCount) }}</span>
+            </div>
+            @foreach ($posts as $post)
+                <x-os.post-row
+                    :href="$post->href"
+                    :title="$post->shortTitle"
+                    :full-title="$post->title"
+                    :date="$post->date"
+                    :code="$post->code"
+                    :path="$post->path"
+                    :tag="$post->tag"
+                />
+            @endforeach
+            <x-os.status-line file="writing/" class="mt-auto">
+                <x-slot:end>utf-8 · md</x-slot:end>
+            </x-os.status-line>
+        </x-os.window>
 
-                                        <h3 class="mb-2 text-xl font-semibold text-black sm:text-2xl dark:text-white">
-                                            <a
-                                                href="{{ route('prezet.show', $post->slug) }}"
-                                                class="transition-opacity hover:opacity-75"
-                                            >
-                                                {{ $post->frontmatter->title }}
-                                            </a>
-                                        </h3>
-                                        @if ($post->frontmatter->excerpt)
-                                            <p class="mb-3 leading-relaxed text-gray-600 dark:text-gray-400">
-                                                {{ $post->frontmatter->excerpt }}
-                                            </p>
-                                        @endif
+        <x-os.window label="Now" sm>
+            <x-os.now-log :lines="config('home.now')" />
+            <x-os.prompt class="mt-auto">&#8203;<x-os.cursor /></x-os.prompt>
+        </x-os.window>
+    </x-os.tiles>
 
-                                        <div class="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-500">
-                                            <time datetime="{{ $post->createdAt->toIso8601String() }}">
-                                                {{ $post->createdAt->format('F j, Y') }}
-                                            </time>
-                                            @if ($post->frontmatter->tags && count($post->frontmatter->tags) > 0)
-                                                <span class="text-gray-300 dark:text-gray-600">•</span>
-                                                <div class="flex flex-wrap gap-2">
-                                                    @foreach (array_slice($post->frontmatter->tags, 0, 3) as $tag)
-                                                        <a
-                                                            href="{{ route('prezet.index', ['tag' => strtolower($tag)]) }}"
-                                                            class="transition-colors hover:text-black dark:hover:text-white"
-                                                        >
-                                                            {{ $tag }}
-                                                        </a>
-                                                    @endforeach
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                            </article>
-                        @endforeach
-                    </div>
-                @else
-                    <p class="text-gray-600 dark:text-gray-400">No posts yet. Check back soon!</p>
-                @endif
+    {{-- Below the desktop: ordinary sections, each opening with a prompt. --}}
+    <div class="mx-auto w-full max-w-[1312px] px-pane-sm sm:px-section">
+        <section id="writing" class="flex scroll-mt-16 flex-col gap-7 pt-24 pb-20 max-sm:pt-16 max-sm:pb-14">
+            <div class="flex items-baseline gap-4">
+                <h2 class="text-body font-medium"><x-os.prompt>ls -t ~/writing <span class="om-accent">| head -{{ $posts->count() }}</span></x-os.prompt></h2>
+                <a href="{{ route('prezet.index') }}" class="ml-auto text-[14px]">ls ~/writing →</a>
+            </div>
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($posts as $post)
+                    <x-os.post-card
+                        :href="$post->href"
+                        :title="$post->title"
+                        :date="$post->date"
+                        :code="$post->code"
+                        :path="$post->path"
+                        :tag="$post->coverTag()"
+                        :shell="$post->shell"
+                    />
+                @endforeach
+            </div>
+        </section>
+
+        <div class="grid gap-x-6 gap-y-8 pb-20 lg:grid-cols-12">
+            <section id="projects" class="flex scroll-mt-16 flex-col lg:col-span-7">
+                <h2 class="text-body mb-[18px] font-medium"><x-os.prompt>ls -la ~/projects</x-os.prompt></h2>
+                <x-os.project-list :projects="config('home.projects')" />
+            </section>
+
+            <section id="subscribe" class="scroll-mt-16 self-start lg:col-span-4 lg:col-start-9" aria-labelledby="subscribe-title">
+                <div class="om-subscribe">
+                    <x-os.prompt class="text-meta">subscribe --every=2w</x-os.prompt>
+                    <h2 id="subscribe-title" class="text-heading">What I built, what broke, what I learned.</h2>
+                    <livewire:newsletter.subscribe variant="os" />
+                </div>
             </section>
         </div>
-    </main>
-    <div class="my-12 sm:my-16 lg:my-20">
-        <x-newsletter.inline />
     </div>
-</x-prezet.template>
+</x-os.layout>

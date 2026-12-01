@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './barrento-os.css';
 
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
