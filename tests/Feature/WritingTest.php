@@ -4,48 +4,48 @@ declare(strict_types=1);
 
 use App\Writing\Writing;
 
-beforeEach(function () {
+beforeEach(function (): void {
     publishPost('first', '2025-11-02', ['cover' => '$people = PersonData::factory()->make();'], ['category' => 'Testing']);
     publishPost('second', '2025-11-08', ['cover' => '$ composer require acme/thing --dev']);
     publishPost('third', '2025-11-12');
     publishPost('a-draft', '2025-11-20', [], ['draft' => true]);
 });
 
-it('lists published posts newest first, numbered by publication order', function () {
-    $posts = app(Writing::class)->latest(3);
+it('lists published posts newest first, numbered by publication order', function (): void {
+    $posts = resolve(Writing::class)->latest(3);
 
     expect($posts->pluck('number')->all())->toBe([3, 2, 1])
         ->and($posts->first()->date->format('Y-m-d'))->toBe('2025-11-12')
-        ->and(app(Writing::class)->count())->toBe(3);
+        ->and(resolve(Writing::class)->count())->toBe(3);
 });
 
-it('limits the number of posts', function () {
-    expect(app(Writing::class)->latest(2))->toHaveCount(2);
+it('limits the number of posts', function (): void {
+    expect(resolve(Writing::class)->latest(2))->toHaveCount(2);
 });
 
-it('splits a shell cover into the command and a shell flag', function () {
-    $second = app(Writing::class)->latest(3)->firstWhere('number', 2);
+it('splits a shell cover into the command and a shell flag', function (): void {
+    $second = resolve(Writing::class)->latest(3)->firstWhere('number', 2);
 
     expect($second->shell)->toBeTrue()
         ->and($second->code)->toBe('composer require acme/thing --dev');
 });
 
-it('keeps a code cover as is', function () {
-    $first = app(Writing::class)->latest(3)->firstWhere('number', 1);
+it('keeps a code cover as is', function (): void {
+    $first = resolve(Writing::class)->latest(3)->firstWhere('number', 1);
 
     expect($first->shell)->toBeFalse()
         ->and($first->code)->toBe('$people = PersonData::factory()->make();');
 });
 
-it('falls back to cat of the file when a post has no cover', function () {
-    $third = app(Writing::class)->latest(3)->first();
+it('falls back to cat of the file when a post has no cover', function (): void {
+    $third = resolve(Writing::class)->latest(3)->first();
 
     expect($third->shell)->toBeTrue()
         ->and($third->code)->toBe('cat ~/writing/third.md');
 });
 
-it('derives the path, short title and tag', function () {
-    $posts = app(Writing::class)->latest(3);
+it('derives the path, short title and tag', function (): void {
+    $posts = resolve(Writing::class)->latest(3);
     $first = $posts->firstWhere('number', 1);
 
     expect($first->path)->toBe('~/writing/first.md')
@@ -55,9 +55,9 @@ it('derives the path, short title and tag', function () {
         ->and($first->coverTag())->toBe('#001 · testing');
 });
 
-it('filters by category and tag, ignoring case', function () {
+it('filters by category and tag, ignoring case', function (): void {
     publishPost('fourth', '2025-12-01', ['tags' => ['Laravel', 'php']], ['category' => 'testing']);
-    $writing = app(Writing::class);
+    $writing = resolve(Writing::class);
 
     expect($writing->filter('TESTING')->pluck('number')->all())->toBe([4, 1])
         ->and($writing->filter(tag: 'laravel')->pluck('number')->all())->toBe([4])
@@ -66,16 +66,16 @@ it('filters by category and tag, ignoring case', function () {
         ->and($writing->filter())->toHaveCount(4);
 });
 
-it('counts categories and tags, most used first, ties by name', function () {
+it('counts categories and tags, most used first, ties by name', function (): void {
     publishPost('fourth', '2025-12-01', ['tags' => ['Laravel', 'php']], ['category' => 'testing']);
-    $writing = app(Writing::class);
+    $writing = resolve(Writing::class);
 
     expect($writing->categories()->all())->toBe(['testing' => 2])
         ->and($writing->tags()->all())->toBe(['php' => 4, 'laravel' => 1]);
 });
 
-it('carries the excerpt, category and lowercase tags', function () {
-    $first = app(Writing::class)->all()->firstWhere('number', 1);
+it('carries the excerpt, category and lowercase tags', function (): void {
+    $first = resolve(Writing::class)->all()->firstWhere('number', 1);
 
     expect($first->excerpt)->toBe('An excerpt.')
         ->and($first->category)->toBe('testing')

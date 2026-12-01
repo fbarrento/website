@@ -13,6 +13,9 @@ use function is_scalar;
 
 final readonly class UnauthorizedEmailDomains implements ValidationRule
 {
+    /**
+     * @param  list<string>  $unauthorizedEmailDomains
+     */
     public function __construct(
         /** @see https://github.com/disposable-email-domains/disposable-email-domains/blob/master/disposable_email_blocklist.conf */
         private array $unauthorizedEmailDomains = [
@@ -3783,20 +3786,18 @@ final readonly class UnauthorizedEmailDomains implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $value = is_scalar($value) ? $value : '';
+        $value = is_scalar($value) ? (string) $value : '';
 
-        if (Str::contains($value, '@')) {
-            [$address, $domain] = explode('@', $value);
+        if (! Str::contains($value, '@')) {
+            $fail("The :attribute doesn't contain a valid email address.");
 
-            if (in_array($domain, $this->unauthorizedEmailDomains)) {
-
-                $fail('The :attribute domain is not allowed for registration.');
-
-            }
-        } else {
-            $fail('The :attribute doesn\'t contain a valid email address.');
-
+            return;
         }
 
+        [, $domain] = explode('@', $value);
+
+        if (in_array($domain, $this->unauthorizedEmailDomains, true)) {
+            $fail('The :attribute domain is not allowed for registration.');
+        }
     }
 }

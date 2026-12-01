@@ -9,11 +9,11 @@ use Illuminate\View\View;
 use Prezet\Prezet\Models\Document;
 use Prezet\Prezet\Prezet;
 
-final class HomeController extends Controller
+final class HomeController
 {
     public function __invoke(Writing $writing): View
     {
-        $about = app(Document::class)::query()
+        $about = resolve(Document::class)::query()
             ->where('content_type', 'block')
             ->where('slug', 'blocks/about')
             ->where('draft', false)

@@ -13,7 +13,7 @@ final class PageController
     public function __invoke(string $slug): View
     {
 
-        $page = app(Document::class)::query()
+        $page = resolve(Document::class)::query()
             ->where('content_type', 'page')
             ->where('slug', $slug)
             ->where('draft', false)

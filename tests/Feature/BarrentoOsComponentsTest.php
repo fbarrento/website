@@ -2,33 +2,33 @@
 
 declare(strict_types=1);
 
-it('renders a focused window with its label', function () {
+it('renders a focused window with its label', function (): void {
     $this->blade('<x-os.window label="Terminal" focused>hi</x-os.window>')
         ->assertSee('class="om-window is-focused"', false)
         ->assertSee('aria-label="Terminal"', false)
         ->assertSee('hi');
 });
 
-it('renders a side window without focus', function () {
+it('renders a side window without focus', function (): void {
     $this->blade('<x-os.window label="Side" sm>x</x-os.window>')
         ->assertSee('class="om-window om-window-sm"', false)
         ->assertDontSee('is-focused');
 });
 
-it('renders a prompt without typing the glyph', function () {
+it('renders a prompt without typing the glyph', function (): void {
     $this->blade('<x-os.prompt>whoami</x-os.prompt>')
         ->assertSee('<span class="om-prompt">whoami</span>', false)
         ->assertDontSee('❯');
 });
 
-it('marks the current workspace in the waybar', function () {
+it('marks the current workspace in the waybar', function (): void {
     $this->blade('<x-os.waybar :current="2" />')
         ->assertSeeInOrder(['aria-label="2 writing"', 'aria-current="page"'], false)
         ->assertSee('· Portugal')
         ->assertSee('tokyo-night');
 });
 
-it('renders the status line with an optional end slot', function () {
+it('renders the status line with an optional end slot', function (): void {
     $this->blade('<x-os.status-line file="~/writing" filetype="dir"><x-slot:end>all posts →</x-slot:end></x-os.status-line>')
         ->assertSeeInOrder(['NORMAL', '~/writing', 'dir', 'all posts →']);
 
@@ -36,20 +36,20 @@ it('renders the status line with an optional end slot', function () {
         ->assertDontSee('class="end"', false);
 });
 
-it('renders the component preview page', function () {
+it('renders the component preview page', function (): void {
     $this->view('design.preview')->assertSee('om-tiles')->assertSee('om-bar');
 });
 
-it('only serves the component preview locally', function () {
+it('only serves the component preview locally', function (): void {
     $this->get('/_design')->assertNotFound();
 });
 
-it('renders the name with its cursor', function () {
+it('renders the name with its cursor', function (): void {
     $this->blade('<x-os.name>Francisco</x-os.name>')
         ->assertSee('<span class="om-name">Francisco<span class="om-cursor" aria-hidden="true"></span>', false);
 });
 
-it('renders the barrento os layout with the waybar and overlays', function () {
+it('renders the barrento os layout with the waybar and overlays', function (): void {
     $this->view('design.preview')
         ->assertSee('data-theme="tokyo-night"', false)
         ->assertSee('class="om-bar sticky top-0 z-30"', false)
@@ -57,24 +57,24 @@ it('renders the barrento os layout with the waybar and overlays', function () {
         ->assertSee('class="om-launcher', false);
 });
 
-it('puts the waybar on the home page with workspace 1 active', function () {
+it('puts the waybar on the home page with workspace 1 active', function (): void {
     $this->get('/')
         ->assertOk()
         ->assertSee('class="om-bar sticky top-0 z-30"', false)
         ->assertSeeInOrder(['aria-label="1 home"', 'aria-current="page"', 'aria-label="2 writing"'], false);
 });
 
-it('marks workspace 2 on the blog', function () {
+it('marks workspace 2 on the blog', function (): void {
     $this->get('/blog')
         ->assertOk()
         ->assertSeeInOrder(['aria-label="2 writing"', 'aria-current="page"'], false);
 });
 
-it('leaves every workspace inactive outside home and blog', function () {
+it('leaves every workspace inactive outside home and blog', function (): void {
     $this->blade('<x-os.waybar />')->assertDontSee('aria-current', false);
 });
 
-it('renders fastfetch with a masked portrait, facts and swatches', function () {
+it('renders fastfetch with a masked portrait, facts and swatches', function (): void {
     $this->blade('<x-os.fetch :facts="[\'os\' => \'Portugal\', \'role\' => \'Engineer\']" />')
         ->assertSee('role="img"', false)
         ->assertSee("mask-image: url('".asset('images/portrait-mask.png')."')", false)
@@ -83,19 +83,19 @@ it('renders fastfetch with a masked portrait, facts and swatches', function () {
         ->assertDontSee('<img', false);
 });
 
-it('pads now.log tags to the same width', function () {
+it('pads now.log tags to the same width', function (): void {
     $this->blade('<x-os.now-log :lines="[[\'lead\', \'the team\'], [\'build\', \'a thing\']]" />')
         ->assertSee('tail -f now.log')
         ->assertSee('<span class="t-lead">[lead]&nbsp;</span> the team', false)
         ->assertSee('<span class="t-build">[build]</span> a thing', false);
 });
 
-it('renders a post cover with a muted shell prompt', function () {
+it('renders a post cover with a muted shell prompt', function (): void {
     $this->blade('<x-os.post-cover code="composer require x" path="~/writing/x.md" tag="#001 · testing" shell />')
         ->assertSeeInOrder(['~/writing/x.md', '<span class="om-muted">$</span> composer require x', '#001 · testing'], false);
 });
 
-it('renders the small post cover as code only', function () {
+it('renders the small post cover as code only', function (): void {
     $this->blade('<x-os.post-cover code="Foo::bar()" path="~/writing/x.md" tag="#001" sm />')
         ->assertSee('class="om-cover is-sm"', false)
         ->assertSee('Foo::bar()')
@@ -103,49 +103,49 @@ it('renders the small post cover as code only', function () {
         ->assertDontSee('#001');
 });
 
-it('renders a post card as one link with an iso date', function () {
+it('renders a post card as one link with an iso date', function (): void {
     $this->blade('<x-os.post-card href="/blog/x" title="A title" :date="now()->setDate(2025, 11, 2)" code="x()" />')
         ->assertSee('<a href="/blog/x" class="om-card">', false)
         ->assertSee('<time class="om-card-date" datetime="2025-11-02">2025-11-02</time>', false)
         ->assertSee('A title');
 });
 
-it('renders a post row with date and tag', function () {
+it('renders a post row with date and tag', function (): void {
     $this->blade('<x-os.post-row href="/blog/x" title="Short" date="2025-11-12" code="x()" tag="testing" />')
         ->assertSee('class="om-row"', false)
         ->assertSeeInOrder(['om-cover is-sm', 'Short', '2025-11-12', '· testing'], false);
 });
 
-it('renders the name as a heading when asked', function () {
+it('renders the name as a heading when asked', function (): void {
     $this->blade('<x-os.name tag="h1">A<br />B</x-os.name>')
         ->assertSee('<h1 class="om-name">A<br />B<span class="om-cursor" aria-hidden="true"></span>', false);
 });
 
-it('gives a post row a phone title and file name when passed', function () {
+it('gives a post row a phone title and file name when passed', function (): void {
     $this->blade('<x-os.post-row href="/x" title="Short" full-title="Short: and long" date="2025-11-12" code="x()" path="~/writing/x.md" />')
         ->assertSeeInOrder(['om-cover-path">x.md', 'om-row-short">Short', 'om-row-full">Short: and long'], false);
 });
 
-it('names the active theme in the footer', function () {
+it('names the active theme in the footer', function (): void {
     $this->blade('<x-os.footer />')
         ->assertSee('id="about"', false)
         ->assertSee('theme: <span x-text="$store.os.theme">tokyo-night</span>', false)
         ->assertSee('inspired by');
 });
 
-it('lets a fastfetch fact link', function () {
+it('lets a fastfetch fact link', function (): void {
     $this->blade('<x-os.fetch :facts="[\'host\' => \'[uScore](https://uscore.no)\', \'os\' => \'<b>x</b>\']" />')
         ->assertSee('<dd><a href="https://uscore.no">uScore</a></dd>', false)
         ->assertSee('&lt;b&gt;x&lt;/b&gt;', false);
 });
 
-it('opens the launcher and theme picker from the waybar', function () {
+it('opens the launcher and theme picker from the waybar', function (): void {
     $this->blade('<x-os.waybar />')
         ->assertSee('$store.os.openLauncher($el)', false)
         ->assertSee('$store.os.openPicker($el)', false);
 });
 
-it('renders the launcher config with posts, projects, pages and the theme command', function () {
+it('renders the launcher config with posts, projects, pages and the theme command', function (): void {
     publishPost('factories', '2025-11-02');
 
     $html = $this->blade('<x-os.overlays />');
@@ -160,7 +160,7 @@ it('renders the launcher config with posts, projects, pages and the theme comman
         ->and(collect($config['index'])->firstWhere('kind', 'command'))->toMatchArray(['title' => 'switch theme', 'action' => 'theme']);
 });
 
-it('renders a carousel slide for every theme, painted in its own palette', function () {
+it('renders a carousel slide for every theme, painted in its own palette', function (): void {
     $html = $this->blade('<x-os.overlays />');
 
     foreach (config('barrento-os.themes') as $theme) {
@@ -174,11 +174,11 @@ it('renders a carousel slide for every theme, painted in its own palette', funct
         ->assertSee('x-trap.inert.noscroll', false);
 });
 
-it('renders the overlays on old prezet pages too', function () {
+it('renders the overlays on old prezet pages too', function (): void {
     $this->get('/blog')->assertOk()->assertSee('id="om-config"', false)->assertSee('om-carousel', false);
 });
 
-it('lets touch users swipe through the theme carousel', function () {
+it('lets touch users swipe through the theme carousel', function (): void {
     $this->blade('<x-os.overlays />')
         ->assertSee('x-on:pointerdown="dragStart($event)"', false)
         ->assertSee('x-on:pointerup="dragEnd($event)"', false)

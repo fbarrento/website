@@ -22,14 +22,13 @@ final class Writing
      */
     public function all(): Collection
     {
-        return app(Document::class)::query()
+        return resolve(Document::class)::query()
             ->where('content_type', 'article')
-            ->where('draft', false)
-            ->orderBy('created_at')
+            ->where('draft', false)->oldest()
             ->get()
             ->values()
             ->map(fn (Document $doc, int $index): PostSummary => $this->summarise(
-                app(DocumentData::class)::fromModel($doc),
+                resolve(DocumentData::class)::fromModel($doc),
                 $index + 1,
             ))
             ->reverse()
@@ -85,7 +84,7 @@ final class Writing
     /** Total number of published posts. */
     public function count(): int
     {
-        return app(Document::class)::query()
+        return resolve(Document::class)::query()
             ->where('content_type', 'article')
             ->where('draft', false)
             ->count();

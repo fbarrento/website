@@ -20,13 +20,12 @@ final class ShowController
         $docData = Prezet::getDocumentDataFromFile($doc->filepath);
 
         if ($docData->contentType === 'category') {
-            $docs = app(Document::class)::query()
+            $docs = resolve(Document::class)::query()
                 ->where('content_type', 'article')
                 ->where('draft', false)
-                ->where('category', $doc->category)
-                ->orderBy('created_at', 'desc')->get();
+                ->where('category', $doc->category)->latest()->get();
 
-            $docsData = $docs->map(fn (Document $doc) => app(DocumentData::class)::fromModel($doc));
+            $docsData = $docs->map(fn (Document $doc) => resolve(DocumentData::class)::fromModel($doc));
 
             return view('prezet.category', [
                 'document' => $docData,
@@ -38,7 +37,7 @@ final class ShowController
         $linkedData = json_encode(Prezet::getLinkedData($docData), JSON_UNESCAPED_SLASHES);
         $headings = Prezet::getHeadings($html);
         $authorKey = $docData->frontmatter->author;
-        $author = config('prezet.authors.'.$authorKey, null);
+        $author = config('prezet.authors.'.$authorKey);
 
         return view('prezet.show', [
             'document' => $docData,
