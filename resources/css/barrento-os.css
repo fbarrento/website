@@ -191,4 +191,31 @@
     .om-cursor {
         width: var(--om-cursor-width, 0.3em);
     }
+
+    /* The portrait shares a window with the facts: cap it at 40% of the window body. */
+    .om-portrait {
+        width: min(300px, 40cqi);
+    }
+    @media (max-width: 600px) {
+        .om-portrait {
+            width: 100%;
+        }
+    }
+
+    /* Bodies fill their window, so a status line with mt-auto sits on the bottom edge. */
+    .om-window {
+        display: flex;
+        flex-direction: column;
+    }
+    .om-window-body {
+        flex: 1 1 auto;
+    }
+
+    /* Two columns get too narrow for the fetch facts and post rows below 900px:
+       stack the windows there, keeping desktop gaps until the 600px phone rules. */
+    @media (max-width: 900px) {
+        .om-tiles {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
 }

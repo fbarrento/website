@@ -72,3 +72,45 @@ it('marks workspace 2 on the blog', function () {
 it('leaves every workspace inactive outside home and blog', function () {
     $this->blade('<x-os.waybar />')->assertDontSee('aria-current', false);
 });
+
+it('renders fastfetch with a masked portrait, facts and swatches', function () {
+    $this->blade('<x-os.fetch :facts="[\'os\' => \'Portugal\', \'role\' => \'Engineer\']" />')
+        ->assertSee('role="img"', false)
+        ->assertSee("mask-image: url('".asset('images/portrait-mask.png')."')", false)
+        ->assertSeeInOrder(['<dt>os</dt>', '<dd>Portugal</dd>', '<dt>role</dt>', '<dd>Engineer</dd>'], false)
+        ->assertSeeInOrder(['var(--accent)', 'var(--accent-2)', 'var(--green)', 'var(--yellow)', 'var(--text)', 'var(--text-muted)', 'var(--border)', 'var(--bg)'], false)
+        ->assertDontSee('<img', false);
+});
+
+it('pads now.log tags to the same width', function () {
+    $this->blade('<x-os.now-log :lines="[[\'lead\', \'the team\'], [\'build\', \'a thing\']]" />')
+        ->assertSee('tail -f now.log')
+        ->assertSee('<span class="t-lead">[lead]&nbsp;</span> the team', false)
+        ->assertSee('<span class="t-build">[build]</span> a thing', false);
+});
+
+it('renders a post cover with a muted shell prompt', function () {
+    $this->blade('<x-os.post-cover code="composer require x" path="~/writing/x.md" tag="#001 · testing" shell />')
+        ->assertSeeInOrder(['~/writing/x.md', '<span class="om-muted">$</span> composer require x', '#001 · testing'], false);
+});
+
+it('renders the small post cover as code only', function () {
+    $this->blade('<x-os.post-cover code="Foo::bar()" path="~/writing/x.md" tag="#001" sm />')
+        ->assertSee('class="om-cover is-sm"', false)
+        ->assertSee('Foo::bar()')
+        ->assertDontSee('~/writing/x.md')
+        ->assertDontSee('#001');
+});
+
+it('renders a post card as one link with an iso date', function () {
+    $this->blade('<x-os.post-card href="/blog/x" title="A title" :date="now()->setDate(2025, 11, 2)" code="x()" />')
+        ->assertSee('<a href="/blog/x" class="om-card">', false)
+        ->assertSee('<time class="om-card-date" datetime="2025-11-02">2025-11-02</time>', false)
+        ->assertSee('A title');
+});
+
+it('renders a post row with date and tag', function () {
+    $this->blade('<x-os.post-row href="/blog/x" title="Short" date="2025-11-12" code="x()" tag="testing" />')
+        ->assertSee('class="om-row"', false)
+        ->assertSeeInOrder(['om-cover is-sm', 'Short', '2025-11-12', '· testing'], false);
+});
