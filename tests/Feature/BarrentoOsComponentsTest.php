@@ -49,11 +49,12 @@ it('renders the name with its cursor', function () {
         ->assertSee('<span class="om-name">Francisco<span class="om-cursor" aria-hidden="true"></span>', false);
 });
 
-it('renders the barrento os layout with the waybar and search palette', function () {
+it('renders the barrento os layout with the waybar and overlays', function () {
     $this->view('design.preview')
         ->assertSee('data-theme="tokyo-night"', false)
         ->assertSee('class="om-bar sticky top-0 z-30"', false)
-        ->assertSee('searchOpen', false);
+        ->assertSee('id="om-config"', false)
+        ->assertSee('class="om-launcher', false);
 });
 
 it('puts the waybar on the home page with workspace 1 active', function () {
@@ -128,7 +129,7 @@ it('gives a post row a phone title and file name when passed', function () {
 it('names the active theme in the footer', function () {
     $this->blade('<x-os.footer />')
         ->assertSee('id="about"', false)
-        ->assertSee('theme: <span x-text="theme">tokyo-night</span>', false)
+        ->assertSee('theme: <span x-text="$store.os.theme">tokyo-night</span>', false)
         ->assertSee('inspired by');
 });
 
@@ -136,4 +137,43 @@ it('lets a fastfetch fact link', function () {
     $this->blade('<x-os.fetch :facts="[\'host\' => \'[uScore](https://uscore.no)\', \'os\' => \'<b>x</b>\']" />')
         ->assertSee('<dd><a href="https://uscore.no">uScore</a></dd>', false)
         ->assertSee('&lt;b&gt;x&lt;/b&gt;', false);
+});
+
+it('opens the launcher and theme picker from the waybar', function () {
+    $this->blade('<x-os.waybar />')
+        ->assertSee('$store.os.openLauncher($el)', false)
+        ->assertSee('$store.os.openPicker($el)', false);
+});
+
+it('renders the launcher config with posts, projects, pages and the theme command', function () {
+    publishPost('factories', '2025-11-02');
+
+    $html = $this->blade('<x-os.overlays />');
+    preg_match('#<script type="application/json" id="om-config">(.*?)</script>#s', (string) $html, $m);
+    $config = json_decode($m[1], true, flags: JSON_THROW_ON_ERROR);
+
+    expect($config['themes'])->toBe(config('barrento-os.themes'))
+        ->and($config['labels'])->toBe(['Tokyo Night', 'Catppuccin', 'Gruvbox', 'Everforest', 'Rose Pine', 'Kanagawa'])
+        ->and($config['storageKey'])->toBe('theme')
+        ->and($config['searchUrl'])->toBe(route('prezet.search'))
+        ->and(collect($config['index'])->pluck('kind')->unique()->values()->all())->toBe(['post', 'project', 'page', 'command'])
+        ->and(collect($config['index'])->firstWhere('kind', 'command'))->toMatchArray(['title' => 'switch theme', 'action' => 'theme']);
+});
+
+it('renders a carousel slide for every theme, painted in its own palette', function () {
+    $html = $this->blade('<x-os.overlays />');
+
+    foreach (config('barrento-os.themes') as $theme) {
+        $html->assertSee('data-theme="'.$theme.'"', false);
+    }
+
+    $html->assertSee('x-data="omPicker"', false)
+        ->assertSee('aria-label="Rose Pine"', false)
+        ->assertSee('← → choose · enter apply · esc close')
+        ->assertSee('role="combobox"', false)
+        ->assertSee('x-trap.inert.noscroll', false);
+});
+
+it('renders the overlays on old prezet pages too', function () {
+    $this->get('/blog')->assertOk()->assertSee('id="om-config"', false)->assertSee('om-carousel', false);
 });

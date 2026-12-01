@@ -1,0 +1,226 @@
+/**
+ * Barrento OS: shared state for the bar, the Launcher and the ThemePicker.
+ *
+ * Config comes from <script type="application/json" id="om-config">, rendered by
+ * resources/views/components/os/overlays.blade.php.
+ */
+
+function config() {
+    const el = document.getElementById('om-config');
+    return el ? JSON.parse(el.textContent) : { themes: ['tokyo-night'], storageKey: 'theme', searchUrl: null, index: [] };
+}
+
+// The last kind of input. Focus handed back after a mouse or touch close shouldn't draw a ring.
+let pointerLast = false;
+window.addEventListener('pointerdown', () => (pointerLast = true), true);
+window.addEventListener('keydown', () => (pointerLast = false), true);
+
+function quietFocus(el) {
+    el.dataset.quietFocus = '';
+    const clear = () => {
+        delete el.dataset.quietFocus;
+        el.removeEventListener('blur', clear);
+        el.removeEventListener('keydown', clear);
+    };
+    el.addEventListener('blur', clear);
+    el.addEventListener('keydown', clear);
+    el.focus();
+}
+
+document.addEventListener('alpine:init', () => {
+    const { themes, storageKey } = config();
+
+    window.Alpine.store('os', {
+        theme: document.documentElement.dataset.theme || themes[0],
+        launcher: false,
+        picker: false,
+        opener: null,
+
+        setTheme(id) {
+            if (!themes.includes(id)) return;
+            this.theme = id;
+            document.documentElement.dataset.theme = id;
+            try {
+                localStorage.setItem(storageKey, id);
+            } catch (e) {}
+        },
+
+        openLauncher(opener = null) {
+            this.opener = opener ?? this.opener ?? document.activeElement;
+            this.picker = false;
+            this.launcher = true;
+        },
+
+        openPicker(opener = null) {
+            this.opener = opener ?? this.opener ?? document.activeElement;
+            this.launcher = false;
+            this.picker = true;
+        },
+
+        // Close every overlay and give focus back to whatever opened the first one.
+        close() {
+            this.launcher = false;
+            this.picker = false;
+            const opener = this.opener;
+            this.opener = null;
+            if (opener && document.contains(opener)) {
+                requestAnimationFrame(() => (pointerLast ? quietFocus(opener) : opener.focus()));
+            }
+        },
+    });
+
+    // The theme carousel. `index` is the card in the middle; it only becomes the theme on Enter or a click.
+    window.Alpine.data('omPicker', () => ({
+        index: 0,
+        themes,
+        labels: config().labels ?? themes,
+
+        init() {
+            this.$watch('$store.os.picker', (open) => {
+                if (!open) return;
+                this.index = Math.max(0, themes.indexOf(this.$store.os.theme));
+                this.focusCurrent();
+            });
+            this.$watch('index', () => this.focusCurrent());
+        },
+
+        focusCurrent() {
+            this.$nextTick(() => this.$root.querySelector('.om-slide.is-current')?.focus({ preventScroll: true }));
+        },
+
+        move(step) {
+            const n = themes.length;
+            this.index = (this.index + step + n) % n;
+        },
+
+        // Signed distance from the middle card, wrapped so the carousel loops.
+        offset(i) {
+            const n = themes.length;
+            let o = (((i - this.index) % n) + n) % n;
+            if (o > n / 2) o -= n;
+            return o;
+        },
+
+        // Cards shrink to 62% off-centre. --x is in card widths, --g in gaps, so CSS can size the card.
+        slide(i) {
+            const o = this.offset(i);
+            const d = Math.abs(o);
+            const x = d === 0 ? 0 : Math.sign(o) * (0.81 + (d - 1) * 0.62);
+            const g = d === 0 ? 0 : Math.sign(o) * d;
+            return `--x:${x};--g:${g};--s:${d === 0 ? 1 : 0.62};--o:${d >= 3 ? 0 : 1};--b:${d === 0 ? 1 : 0.6};z-index:${10 - d}`;
+        },
+
+        pick(i) {
+            if (i !== this.index) {
+                this.index = i;
+                return;
+            }
+            this.$store.os.setTheme(themes[i]);
+            this.$store.os.close();
+        },
+    }));
+
+    window.Alpine.data('omLauncher', () => ({
+        q: '',
+        selected: 0,
+        headings: [],
+        index: [],
+        searchUrl: null,
+        timer: null,
+        request: 0,
+
+        init() {
+            const { index, searchUrl } = config();
+            this.index = index;
+            this.searchUrl = searchUrl;
+
+            this.$watch('$store.os.launcher', (open) => {
+                if (!open) return;
+                this.q = '';
+                this.headings = [];
+                this.selected = 0;
+                this.$nextTick(() => this.$refs.input.focus());
+            });
+
+            this.$watch('q', () => {
+                this.selected = 0;
+                this.fetchHeadings();
+            });
+        },
+
+        // Every word of the query must appear in the hit's kind, title or meta.
+        get results() {
+            const words = this.q.toLowerCase().split(/\s+/).filter(Boolean);
+            const matches = (hit) => {
+                const text = `${hit.kind} ${hit.title} ${hit.meta}`.toLowerCase();
+                return words.every((w) => text.includes(w));
+            };
+
+            return [...this.index.filter(matches), ...this.headings];
+        },
+
+        fetchHeadings() {
+            clearTimeout(this.timer);
+            const q = this.q.trim();
+            if (q.length < 2 || !this.searchUrl) {
+                this.headings = [];
+                return;
+            }
+
+            this.timer = setTimeout(async () => {
+                const request = ++this.request;
+                try {
+                    const response = await fetch(`${this.searchUrl}?q=${encodeURIComponent(q)}`, {
+                        headers: { Accept: 'application/json' },
+                    });
+                    if (!response.ok || request !== this.request) return;
+                    const found = await response.json();
+                    const titles = Object.fromEntries(
+                        this.index.filter((hit) => hit.kind === 'post').map((hit) => [new URL(hit.href, location.origin).pathname, hit.title]),
+                    );
+
+                    // Level 1 headings are post titles, already listed as posts.
+                    this.headings = found
+                        .filter((h) => h.level > 1)
+                        .slice(0, 6)
+                        .map((h) => {
+                            const path = new URL(h.url, location.origin).pathname;
+                            return {
+                                kind: 'heading',
+                                title: h.text,
+                                meta: path === location.pathname ? 'in this post' : `in ${titles[path] ?? h.slug}`,
+                                href: h.url,
+                            };
+                        });
+                } catch (e) {
+                    this.headings = [];
+                }
+            }, 150);
+        },
+
+        move(step) {
+            const count = this.results.length;
+            if (count === 0) return;
+            this.selected = (this.selected + step + count) % count;
+            this.$nextTick(() => document.getElementById(`om-hit-${this.selected}`)?.scrollIntoView({ block: 'nearest' }));
+        },
+
+        go(hit) {
+            if (!hit) return;
+            if (hit.action === 'theme') {
+                this.$store.os.openPicker();
+                return;
+            }
+
+            const url = new URL(hit.href, location.origin);
+            const samePage = url.pathname === location.pathname && url.hash;
+            this.$store.os.launcher = false;
+            this.$store.os.opener = null;
+            if (samePage) {
+                location.hash = url.hash;
+            } else {
+                window.location.href = url.href;
+            }
+        },
+    }));
+});

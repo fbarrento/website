@@ -294,4 +294,225 @@
             display: none;
         }
     }
+
+    /* Theme carousel: replaces the design's picker grid, after Omarchy's own theme switcher. */
+    .om-carousel-scrim {
+        background: color-mix(in srgb, var(--bg) 70%, transparent);
+    }
+    .om-carousel {
+        --card-w: min(520px, 74vw);
+        --gap: 18px;
+        position: absolute;
+        inset-inline: 0;
+        top: 50%;
+        translate: 0 -50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        padding: 32px 0 22px;
+        overflow: hidden;
+        background: var(--window);
+        border-block: 1px solid var(--border);
+        box-shadow: var(--shadow-overlay);
+    }
+    .om-carousel-track {
+        position: relative;
+        width: 100%;
+        height: calc(var(--card-w) * 0.625);
+        overflow: visible;
+    }
+    .om-slide {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: var(--card-w);
+        aspect-ratio: 16 / 10;
+        margin-left: calc(var(--card-w) / -2);
+        padding: 0;
+        background: var(--bg);
+        border: 2px solid var(--border);
+        cursor: pointer;
+        pointer-events: auto;
+        opacity: var(--o);
+        filter: brightness(var(--b));
+        transform: translateX(calc(var(--x) * var(--card-w) + var(--g) * var(--gap))) scale(var(--s)) skewX(-6deg);
+        transition:
+            transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+            opacity 0.32s,
+            filter 0.32s,
+            border-color 0.2s;
+    }
+    .om-slide.is-current {
+        border-color: var(--accent);
+        box-shadow: var(--shadow-overlay);
+    }
+    .om-slide:not(.is-current):hover {
+        filter: brightness(0.8);
+    }
+    /* Focus always sits on the middle card, whose accent border already marks it. */
+    .om-slide:focus-visible {
+        outline: none;
+    }
+    .om-carousel-caption {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        pointer-events: auto;
+        text-align: center;
+    }
+    .om-carousel-name {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--text);
+    }
+    .om-carousel-help {
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    /* The mini desktop inside each card, drawn with the card's own theme. */
+    .om-mini {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        gap: 6px;
+        padding: 6px;
+        background: var(--bg);
+        text-align: left;
+    }
+    .om-mini-bar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 7%;
+        padding: 0 6px;
+        background: var(--window);
+    }
+    .om-mini-bar i {
+        width: 5%;
+        height: 60%;
+        background: var(--border);
+    }
+    .om-mini-bar i.is-on {
+        background: var(--accent);
+    }
+    .om-mini-clock {
+        width: 18%;
+        height: 40%;
+        margin: 0 auto;
+        background: var(--text-muted);
+        opacity: 0.6;
+    }
+    .om-mini-tiles {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        grid-template-rows: 1.2fr 1fr;
+        gap: 6px;
+        min-height: 0;
+    }
+    .om-mini-win {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 7%;
+        padding: 8%;
+        background: var(--window);
+        border: 1px solid var(--border);
+        min-width: 0;
+        overflow: hidden;
+    }
+    .om-mini-win.is-focused {
+        grid-row: span 2;
+        border-color: var(--accent);
+        gap: 5%;
+    }
+    .om-mini-win b {
+        font-size: calc(var(--card-w) * 0.072);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.04em;
+        color: var(--accent);
+        white-space: nowrap;
+    }
+    .om-mini-line {
+        display: block;
+        height: max(3px, calc(var(--card-w) * 0.012));
+        background: var(--text-muted);
+        opacity: 0.55;
+    }
+    .om-mini-line.is-accent {
+        background: var(--accent);
+        opacity: 0.9;
+    }
+    .om-mini-line.is-accent-2 {
+        background: var(--accent-2);
+        opacity: 1;
+    }
+    .om-mini-line.is-green {
+        background: var(--green);
+        opacity: 1;
+    }
+    .om-mini-line.is-yellow {
+        background: var(--yellow);
+        opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .om-slide {
+            transition: none;
+        }
+    }
+
+    /* Launcher, after Omarchy's Walker: a filled search bar inset in the panel, no divider. */
+    .om-launcher {
+        --om-fill: color-mix(in srgb, var(--text) 7%, var(--window));
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 18px;
+    }
+    .om-launcher-q {
+        padding: 0 16px;
+        background: var(--om-fill);
+        border-bottom: 0;
+    }
+    .om-launcher-q input {
+        height: 52px;
+        font-size: 18px;
+    }
+    /* The panel is the focus cue; drop the forms plugin's ring and the global outline. */
+    .om-launcher-q input:focus,
+    .om-launcher-q input:focus-visible {
+        outline: none;
+        box-shadow: none;
+        border: 0;
+    }
+    .om-launcher .om-hit {
+        padding: 12px 16px;
+    }
+    #om-launcher-hits {
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+    }
+    .om-launcher .om-hit:hover,
+    .om-launcher .om-hit[aria-selected="true"] {
+        background: var(--om-fill);
+    }
+    .om-launcher .om-hit[aria-selected="true"] b {
+        color: var(--accent);
+    }
+    @media (max-width: 600px) {
+        .om-launcher {
+            padding: 12px;
+        }
+    }
+
+    /* Focus handed back to the bar after a mouse close: keep it, hide the ring until a key is pressed. */
+    .om [data-quiet-focus]:focus-visible {
+        outline: none;
+    }
 }
