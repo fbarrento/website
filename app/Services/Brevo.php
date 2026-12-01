@@ -7,6 +7,7 @@ namespace App\Services;
 use Illuminate\Config\Repository;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 
 final readonly class Brevo
@@ -25,12 +26,16 @@ final readonly class Brevo
     }
 
     /**
+     * Create the contact, or update it when it already exists.
+     *
      * @throws ConnectionException
+     * @throws RequestException
      */
-    public function CreateContact(string $email): void
+    public function createContact(string $email): void
     {
         $this->http->post('/contacts', [
             'email' => $email,
-        ]);
+            'updateEnabled' => true,
+        ])->throw();
     }
 }

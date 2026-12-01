@@ -5,11 +5,11 @@ declare(strict_types=1);
 use App\Actions\SubscribeNewsletter;
 use App\Enums\LivewireEvents;
 use App\Rules\UnauthorizedEmailDomains;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
-use JetBrains\PhpStorm\NoReturn;
 use Livewire\Attributes\Locked;
-use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 new class extends Component
@@ -33,14 +33,14 @@ new class extends Component
 
     public function mount(): void
     {
-        $this->subscribed = Session::get('newsletter_subscribed', false);
+        $this->subscribed = Session::get('newsletter_subscribed') === true;
     }
 
-    #[NoReturn]
     public function subscribe(): void
     {
+        $this->resetErrorBag();
 
-        $key = 'newsletter-'.request()->ip();
+        $key = 'newsletter:'.request()->ip();
 
         if (RateLimiter::tooManyAttempts($key, 3)) {
             $seconds = RateLimiter::availableIn($key);
@@ -51,31 +51,37 @@ new class extends Component
 
         RateLimiter::hit($key, 60);
 
-        if (! empty($this->honeypot)) {
+        if ($this->honeypot !== '') {
             return;
         }
 
         $this->validate();
-        $this->subscribeNewsletter->handle($this->email);
+
+        try {
+            $this->subscribeNewsletter->handle($this->email);
+        } catch (ConnectionException|RequestException $exception) {
+            report($exception);
+            $this->addError('email', 'We could not subscribe you right now. Please try again later.');
+
+            return;
+        }
+
         $this->subscribed = true;
 
         Session::put('newsletter_subscribed', true);
 
         $this->dispatch(LivewireEvents::NewsletterSubscribed->value, [
-            'email' => $this->email,
             'source' => request()->path(),
             'track' => app()->environment('production'),
         ]);
 
         // Only clear the inputs: reset() would also wipe $subscribed and $variant.
         $this->reset('email', 'honeypot');
-
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, list<mixed>>
      */
-    #[Validate]
     protected function rules(): array
     {
         return [
