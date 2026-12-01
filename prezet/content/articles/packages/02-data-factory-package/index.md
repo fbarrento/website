@@ -12,6 +12,7 @@ tags:
     - open-source
 image: img/ogimages/building-data-factory-package.webp
 author: francisco
+cover: '$ composer require fbarrento/data-factory --dev'
 ---
 
 ---

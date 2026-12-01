@@ -55,4 +55,3 @@
 @stack('jsonld')
 @livewireStyles
 
-<title></title>

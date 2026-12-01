@@ -218,4 +218,31 @@
             grid-template-columns: minmax(0, 1fr);
         }
     }
+
+    /* Rendered markdown inside a window or section (e.g. about.txt): body type, accent links. */
+    .om-text {
+        display: flex;
+        flex-direction: column;
+        gap: 1em;
+        max-width: var(--measure-prose);
+    }
+    .om-text :where(p, ul, ol) {
+        margin: 0;
+    }
+    .om-text :where(ul) {
+        padding-left: 1.5em;
+        list-style: "─ ";
+    }
+    .om-text :where(strong) {
+        color: var(--text);
+        font-weight: 700;
+    }
+    .om-text :where(a) {
+        text-decoration: underline;
+        text-decoration-color: var(--text-muted);
+        text-underline-offset: 4px;
+    }
+    .om-text :where(a:hover) {
+        text-decoration-color: var(--accent);
+    }
 }

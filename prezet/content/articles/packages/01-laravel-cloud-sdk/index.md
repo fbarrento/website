@@ -10,6 +10,7 @@ tags:
   - php
   - sdk
 slug: build-a-fully-typed-laravel-cloud-sdk-a-learning-journey
+cover: '$ gh repo clone phpdevkits/laravel-cloud-sdk'
 ---
 
 ![](images/articles/packages/01-laravel-cloud-sdk-hero.webp)

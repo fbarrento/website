@@ -59,7 +59,7 @@ it('renders the barrento os layout with the waybar and search palette', function
 it('puts the waybar on the home page with workspace 1 active', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('class="om-bar om sticky top-0 z-30"', false)
+        ->assertSee('class="om-bar sticky top-0 z-30"', false)
         ->assertSeeInOrder(['aria-label="1 home"', 'aria-current="page"', 'aria-label="2 writing"'], false);
 });
 

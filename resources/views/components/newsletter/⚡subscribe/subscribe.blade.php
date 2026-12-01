@@ -1,3 +1,44 @@
+@if ($variant === 'os')
+    <div>
+        @if (! $subscribed)
+            <form wire:submit="subscribe" class="flex flex-col gap-3.5">
+                <input
+                    type="text"
+                    name="website"
+                    wire:model="honeypot"
+                    tabindex="-1"
+                    autocomplete="off"
+                    class="absolute top-0 left-0 -z-10 h-0 w-0 opacity-0"
+                    aria-hidden="true"
+                />
+                <label for="om-subscribe-email" class="om-accent text-meta">email&gt;</label>
+                <div class="flex flex-col gap-3 sm:flex-row">
+                    <input
+                        id="om-subscribe-email"
+                        type="email"
+                        wire:model="email"
+                        class="om-input min-w-0 flex-1"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    />
+                    <button type="submit" class="om-btn" wire:loading.attr="disabled">
+                        <span wire:loading.remove>[ enter ]</span>
+                        <span wire:loading>[ sending ]</span>
+                    </button>
+                </div>
+                @error('email')
+                    <p class="text-meta text-yellow" role="alert">error: {{ $message }}</p>
+                @enderror
+            </form>
+        @else
+            <p class="text-body" role="status">
+                <span class="text-green">✓</span>
+                subscribed. check your inbox to confirm.
+            </p>
+        @endif
+    </div>
+@else
 <div class="py-2">
     @if (! $subscribed)
         <form wire:submit="subscribe">
@@ -5,7 +46,7 @@
                 <input
                     type="text"
                     name="website"
-                    wire:model="website"
+                    wire:model="honeypot"
                     tabindex="-1"
                     autocomplete="off"
                     class="absolute top-0 left-0 -z-10 h-0 w-0 opacity-0"
@@ -58,3 +99,4 @@
         </div>
     @endif
 </div>
+@endif

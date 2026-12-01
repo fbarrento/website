@@ -58,7 +58,7 @@
 
 <x-os.layout :workspace="1">
     {{-- The desktop: one viewport tall under the bar. --}}
-    <x-os.tiles class="lg:min-h-[calc(100svh-var(--bar-height))] lg:grid-rows-[auto_1fr]">
+    <x-os.tiles class="min-[901px]:min-h-[calc(100svh-var(--bar-height))] min-[901px]:grid-rows-[auto_1fr]">
         <x-os.window label="Terminal" focused class="row-span-2">
             <x-os.prompt>whoami</x-os.prompt>
             <x-os.name>Francisco</x-os.name>

@@ -21,6 +21,8 @@
                 {{ $slot }}
             </main>
 
+            <x-os.footer />
+
             @include('partials.search-modal')
         </x-prezet.alpine>
 

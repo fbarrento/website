@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Writing;
+
+use Carbon\Carbon;
+
+/**
+ * A published post, shaped for the Barrento OS post cover, card and row components.
+ */
+final readonly class PostSummary
+{
+    public function __construct(
+        public string $title,
+        public string $shortTitle,
+        public Carbon $date,
+        public string $href,
+        public string $path,
+        public string $code,
+        public bool $shell,
+        public int $number,
+        public ?string $tag,
+    ) {}
+
+    /** The cover tag line, e.g. "#003 · testing". */
+    public function coverTag(): string
+    {
+        $number = sprintf('#%03d', $this->number);
+
+        return $this->tag === null ? $number : "{$number} · {$this->tag}";
+    }
+}
