@@ -11,7 +11,7 @@
     $site = [
         ['label' => 'writing/', 'href' => route('prezet.index'), 'class' => 'is-dir'],
         ['label' => 'projects/', 'href' => route('projects'), 'class' => 'is-dir'],
-        ['label' => 'about.txt', 'href' => route('home').'#about', 'class' => null],
+        ['label' => 'about.md', 'href' => route('prezet.page', 'about'), 'class' => null],
         ['label' => 'sponsor.md', 'href' => route('prezet.page', 'sponsor'), 'class' => null],
         ['label' => 'subscribe*', 'href' => route('home').'#subscribe', 'class' => 'is-exec'],
     ];

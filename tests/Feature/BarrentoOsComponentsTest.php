@@ -144,7 +144,7 @@ it('lists elsewhere, the site and the stack in the footer', function (): void {
             'ls ~',
             'href="'.route('prezet.index').'"', 'writing/',
             'href="'.route('projects').'"', 'projects/',
-            'href="'.route('home').'#about"', 'about.txt',
+            'href="'.route('prezet.page', 'about').'"', 'about.md',
             'href="'.route('prezet.page', 'sponsor').'"', 'sponsor.md',
             'href="'.route('home').'#subscribe"', 'subscribe*',
         ], false)
@@ -220,7 +220,7 @@ it('names each workspace inside its link', function (): void {
             'href="/blog"', 'writing',
             'href="/projects"', 'projects',
             'href="/sponsor"', 'sponsor',
-            'href="/#about"', 'about',
+            'href="/about"', 'about',
         ], false)
         ->assertDontSee('nvim');
 });
@@ -240,9 +240,9 @@ it('marks workspace 4 on the sponsor page', function (): void {
 
 it('leaves the workspaces inactive on other pages', function (): void {
     Storage::fake('prezet');
-    writeDocument('about', 'content/pages/about.md', ['slug' => 'about', 'contentType' => 'page']);
+    writeDocument('colophon', 'content/pages/colophon.md', ['slug' => 'colophon', 'contentType' => 'page']);
 
-    $this->get(route('prezet.page', ['slug' => 'about']))
+    $this->get(route('prezet.page', ['slug' => 'colophon']))
         ->assertOk()
         ->assertDontSee('aria-current="page"', false);
 });

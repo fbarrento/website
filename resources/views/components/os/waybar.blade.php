@@ -1,7 +1,7 @@
 {{--
     The top bar: workspaces, the clock in Portugal time, search and theme.
     `current` is the active workspace number (1 home … 5 about). Left out, it follows
-    the route: 1 on the home page, 2 on blog pages, 3 on projects, 4 on the sponsor page, none elsewhere.
+    the route: 1 on the home page, 2 on blog pages, 3 on projects, 4 on the sponsor page, 5 on the about page, none elsewhere.
     Each workspace is a link showing its number and, from 1000px up, its name.
     ⌕ search opens the Launcher and ◐ the ThemePicker (<x-os.overlays>, via Alpine.store('os')).
     `file` (e.g. "~/writing/post.md") replaces the workspace labels with "nvim <file>", as on the article page.
@@ -17,6 +17,7 @@
         request()->routeIs('prezet.index', 'prezet.show') => 2,
         request()->routeIs('projects') => 3,
         request()->routeIs('prezet.page') && request()->route('slug') === 'sponsor' => 4,
+        request()->routeIs('prezet.page') && request()->route('slug') === 'about' => 5,
         default => null,
     };
 

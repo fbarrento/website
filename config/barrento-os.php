@@ -33,7 +33,7 @@ return [
         2 => ['label' => 'writing', 'href' => '/blog'],
         3 => ['label' => 'projects', 'href' => '/projects'],
         4 => ['label' => 'sponsor', 'href' => '/sponsor'],
-        5 => ['label' => 'about', 'href' => '/#about'], // cat about.txt, in the home terminal
+        5 => ['label' => 'about', 'href' => '/about'],
     ],
 
     // The Waybar clock's time zone.
