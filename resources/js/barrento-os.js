@@ -110,7 +110,53 @@ document.addEventListener('alpine:init', () => {
             return `--x:${x};--g:${g};--s:${d === 0 ? 1 : 0.62};--o:${d >= 3 ? 0 : 1};--b:${d === 0 ? 1 : 0.6};z-index:${10 - d}`;
         },
 
+        // Swipe (or drag) sideways to move between themes. The cards follow the finger, then settle.
+        drag: 0,
+        dragging: false,
+        swiped: false,
+        pointer: null,
+
+        dragStart(event) {
+            if (event.button > 0) return;
+            this.pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp };
+        },
+
+        dragMove(event) {
+            const p = this.pointer;
+            if (!p || event.pointerId !== p.id) return;
+            const dx = event.clientX - p.x;
+
+            if (!this.dragging) {
+                // Wait for a clear sideways move, so taps and vertical scrolls stay what they are.
+                if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - p.y)) return;
+                this.dragging = true;
+                event.currentTarget.setPointerCapture(event.pointerId);
+            }
+            this.drag = dx;
+        },
+
+        dragEnd(event) {
+            const p = this.pointer;
+            this.pointer = null;
+            if (!p || !this.dragging) return;
+
+            const dx = event.clientX - p.x;
+            const fast = Math.abs(dx) / Math.max(1, event.timeStamp - p.t) > 0.5;
+            const card = this.$root.querySelector('.om-slide.is-current')?.offsetWidth ?? 300;
+            // Far enough or fast enough: one card per ~60% of a card width dragged.
+            const steps = Math.abs(dx) > 40 || fast ? Math.max(1, Math.round(Math.abs(dx) / (card * 0.6))) : 0;
+
+            this.dragging = false;
+            this.drag = 0;
+            if (steps) this.move(dx < 0 ? steps : -steps);
+
+            // The click that ends a drag is not a tap.
+            this.swiped = true;
+            setTimeout(() => (this.swiped = false), 0);
+        },
+
         pick(i) {
+            if (this.swiped) return;
             if (i !== this.index) {
                 this.index = i;
                 return;

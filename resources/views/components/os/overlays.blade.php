@@ -133,7 +133,15 @@
     >
         <h2 id="om-picker-title" class="sr-only">Choose a theme</h2>
 
-        <div class="om-carousel-track">
+        <div
+            class="om-carousel-track"
+            x-bind:class="{ 'is-dragging': dragging }"
+            x-bind:style="'--drag: ' + drag + 'px'"
+            x-on:pointerdown="dragStart($event)"
+            x-on:pointermove="dragMove($event)"
+            x-on:pointerup="dragEnd($event)"
+            x-on:pointercancel="dragEnd($event)"
+        >
             @foreach ($themes as $i => $theme)
                 <button
                     type="button"
@@ -183,7 +191,7 @@
             <span class="om-carousel-help" id="om-picker-help">
                 <span x-show="$store.os.theme === themes[index]">✓ active ·</span>
                 <span class="pointer-coarse:hidden">← → choose · enter apply · esc close</span>
-                <span class="hidden pointer-coarse:inline">tap a side card to choose · tap again to apply</span>
+                <span class="hidden pointer-coarse:inline">swipe to choose · tap to apply</span>
             </span>
         </div>
     </div>
