@@ -7,15 +7,15 @@ namespace App\Http\Controllers\Prezet;
 use App\Writing\ArticleHtml;
 use App\Writing\PostSummary;
 use App\Writing\Writing;
+use App\Writing\WritingListing;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Prezet\Prezet\Data\DocumentData;
-use Prezet\Prezet\Models\Document;
 use Prezet\Prezet\Prezet;
 
 final class ShowController
 {
-    public function __invoke(Request $request, Writing $writing, string $slug): View
+    public function __invoke(Request $request, Writing $writing, WritingListing $listing, string $slug): View
     {
         $doc = Prezet::getDocumentModelFromSlug($slug);
         $md = Prezet::getMarkdown($doc->filepath);
@@ -23,17 +23,13 @@ final class ShowController
         $docData = Prezet::getDocumentDataFromFile($doc->filepath);
 
         if ($docData->contentType === 'category') {
-            $docs = resolve(Document::class)::query()
-                ->where('content_type', 'article')
-                ->where('draft', false)
-                ->where('category', $doc->category)->latest()->get();
-
-            $docsData = $docs->map(fn (Document $doc) => resolve(DocumentData::class)::fromModel($doc));
+            $category = Str::lower((string) $doc->category);
 
             return view('prezet.category', [
+                ...$listing->data($category),
                 'document' => $docData,
-                'body' => $html,
-                'docs' => $docsData,
+                'body' => ArticleHtml::decorate($html),
+                'name' => $category,
             ]);
         }
 

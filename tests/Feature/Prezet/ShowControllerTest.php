@@ -33,7 +33,10 @@ it('renders a category with its published articles, newest first', function (): 
         ->assertOk()
         ->assertViewIs('prezet.category')
         ->assertSee('Category intro.')
-        ->assertViewHas('docs', fn (Collection $docs): bool => $docs->pluck('slug')->all() === ['newer', 'older']);
+        ->assertViewHas('name', 'testing')
+        ->assertViewHas('currentCategory', 'testing')
+        ->assertViewHas('postCount', 2)
+        ->assertViewHas('postsByYear', fn (Collection $years): bool => $years->flatten()->pluck('title')->all() === ['Newer testing post', 'Older testing post']);
 });
 
 it('returns not found for an unknown slug', function (): void {

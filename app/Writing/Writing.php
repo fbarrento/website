@@ -35,6 +35,24 @@ final class Writing
             ->values();
     }
 
+    /**
+     * Published category pages (markdown with `contentType: category`), keyed by lowercase category.
+     *
+     * @return array<string, string> category => page URL
+     */
+    public function categoryLinks(): array
+    {
+        return resolve(Document::class)::query()
+            ->where('content_type', 'category')
+            ->where('draft', false)
+            ->whereNotNull('category')
+            ->get()
+            ->mapWithKeys(fn (Document $doc): array => [
+                Str::lower((string) $doc->category) => route('prezet.show', $doc->slug),
+            ])
+            ->all();
+    }
+
     /** The published post at this slug, or null for drafts and unknown slugs. */
     public function find(string $slug): ?PostSummary
     {
