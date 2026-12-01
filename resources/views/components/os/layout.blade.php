@@ -4,6 +4,8 @@
 --}}
 @props([
     'workspace' => 1,
+    'file' => null,
+    'exit' => 'exit 0',
 ])
 
 <!DOCTYPE html>
@@ -15,13 +17,13 @@
         @include('partials.body-start')
 
         <x-prezet.alpine>
-            <x-os.waybar :current="$workspace" class="sticky top-0 z-30" />
+            <x-os.waybar :current="$workspace" :$file class="sticky top-0 z-30" />
 
             <main {{ $attributes }}>
                 {{ $slot }}
             </main>
 
-            <x-os.footer />
+            <x-os.footer :$exit />
         </x-prezet.alpine>
 
         <x-os.overlays />

@@ -35,6 +35,27 @@ final class Writing
             ->values();
     }
 
+    /** The published post at this slug, or null for drafts and unknown slugs. */
+    public function find(string $slug): ?PostSummary
+    {
+        $href = route('prezet.show', $slug);
+
+        return $this->all()->first(fn (PostSummary $post): bool => $post->href === $href);
+    }
+
+    /**
+     * Other published posts, newest first, for the "more writing" list under an article.
+     *
+     * @return Collection<int, PostSummary>
+     */
+    public function others(PostSummary $post, int $limit = 2): Collection
+    {
+        return $this->all()
+            ->reject(fn (PostSummary $other): bool => $other->href === $post->href)
+            ->take($limit)
+            ->values();
+    }
+
     /**
      * The newest published posts, newest first.
      *

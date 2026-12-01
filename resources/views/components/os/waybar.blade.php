@@ -3,9 +3,11 @@
     `current` is the active workspace number (1 home … 5 about). Left out, it follows
     the route: 1 on the home page, 2 on blog pages, none elsewhere.
     ⌕ search opens the Launcher and ◐ the ThemePicker (<x-os.overlays>, via Alpine.store('os')).
+    `file` (e.g. "~/writing/post.md") replaces the workspace labels with "nvim <file>", as on the article page.
 --}}
 @props([
     'current' => null,
+    'file' => null,
 ])
 
 @php
@@ -31,7 +33,7 @@
         @endforeach
     </nav>
 
-    <span class="om-muted om-bar-hint">{{ collect($workspaces)->pluck('label')->join(' · ') }}</span>
+    <span class="om-muted om-bar-hint truncate">{{ $file ? "nvim {$file}" : collect($workspaces)->pluck('label')->join(' · ') }}</span>
 
     <span
         class="om-bar-clock"
