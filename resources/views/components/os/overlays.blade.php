@@ -114,6 +114,7 @@
     x-data="omPicker"
     x-cloak
     x-show="$store.os.picker"
+    x-on:wheel="wheel($event)"
     x-on:keydown.escape.prevent.stop="$store.os.close()"
     class="om fixed inset-0 z-90 bg-transparent"
 >

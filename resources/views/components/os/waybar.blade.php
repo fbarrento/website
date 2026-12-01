@@ -59,7 +59,7 @@
         x-data
         x-on:click="$store.os.openLauncher($el)"
     >
-        ⌕ <span class="om-bar-hint">search</span> <span class="om-muted om-bar-hint">ctrl+k</span>
+        <span class="om-bar-icon" aria-hidden="true">⌕</span> <span class="om-bar-hint">search</span> <span class="om-muted om-bar-hint">ctrl+k</span>
     </button>
 
     <button
@@ -71,6 +71,6 @@
         x-bind:aria-label="'Theme: ' + $store.os.theme + '. Choose a theme'"
         aria-label="Choose a theme"
     >
-        ◐ <span class="om-bar-hint" x-text="$store.os.theme">{{ $themes[0] }}</span>
+        <span class="om-bar-icon" aria-hidden="true">◐</span> <span class="om-bar-hint" x-text="$store.os.theme">{{ $themes[0] }}</span>
     </button>
 </header>
