@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Storage;
+
 it('renders a focused window with its label', function (): void {
     $this->blade('<x-os.window label="Terminal" focused>hi</x-os.window>')
         ->assertSee('class="om-window is-focused"', false)
@@ -128,7 +130,7 @@ it('gives a post row a phone title and file name when passed', function (): void
 
 it('names the active theme in the footer', function (): void {
     $this->blade('<x-os.footer />')
-        ->assertSee('id="about"', false)
+        ->assertDontSee('id="about"', false)
         ->assertSee('theme: <span x-text="$store.os.theme">tokyo-night</span>', false)
         ->assertSee('inspired by');
 });
@@ -193,4 +195,38 @@ it('marks the bar glyphs so phones can size them up', function (): void {
     $this->blade('<x-os.waybar />')
         ->assertSee('<span class="om-bar-icon" aria-hidden="true">⌕</span>', false)
         ->assertSee('<span class="om-bar-icon" aria-hidden="true">◐</span>', false);
+});
+
+it('names each workspace inside its link', function (): void {
+    $this->blade('<x-os.waybar />')
+        ->assertSeeInOrder([
+            'href="/"', '<span>1</span><span class="om-ws-label" aria-hidden="true">home</span>',
+            'href="/blog"', 'writing',
+            'href="/projects"', 'projects',
+            'href="/sponsor"', 'sponsor',
+            'href="/#about"', 'about',
+        ], false)
+        ->assertDontSee('nvim');
+});
+
+it('shows the open file in the waybar', function (): void {
+    $this->blade('<x-os.waybar file="~/sponsor.md" />')->assertSee('nvim ~/sponsor.md');
+});
+
+it('marks workspace 4 on the sponsor page', function (): void {
+    Storage::fake('prezet');
+    writeDocument('sponsor', 'content/pages/sponsor.md', ['slug' => 'sponsor', 'contentType' => 'page']);
+
+    $this->get(route('prezet.page', ['slug' => 'sponsor']))
+        ->assertOk()
+        ->assertSeeInOrder(['aria-label="4 sponsor"', 'aria-current="page"'], false);
+});
+
+it('leaves the workspaces inactive on other pages', function (): void {
+    Storage::fake('prezet');
+    writeDocument('about', 'content/pages/about.md', ['slug' => 'about', 'contentType' => 'page']);
+
+    $this->get(route('prezet.page', ['slug' => 'about']))
+        ->assertOk()
+        ->assertDontSee('aria-current="page"', false);
 });

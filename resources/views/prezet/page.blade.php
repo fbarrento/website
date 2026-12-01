@@ -11,7 +11,7 @@
 @endphp
 
 {{-- A standalone page (contentType: page) as a Neovim buffer, like an article without the post furniture. --}}
-<x-os.layout :workspace="null" :file="$path" exit=":wq">
+<x-os.layout :file="$path" exit=":wq">
     @seo([
         'title' => $frontmatter->title,
         'description' => $frontmatter->excerpt,

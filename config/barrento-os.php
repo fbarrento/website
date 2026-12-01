@@ -31,9 +31,9 @@ return [
     'workspaces' => [
         1 => ['label' => 'home', 'href' => '/'],
         2 => ['label' => 'writing', 'href' => '/blog'],
-        3 => ['label' => 'projects', 'href' => '/#projects'],
-        4 => ['label' => 'subscribe', 'href' => '/#subscribe'],
-        5 => ['label' => 'about', 'href' => '/#about'], // the footer
+        3 => ['label' => 'projects', 'href' => '/projects'],
+        4 => ['label' => 'sponsor', 'href' => '/sponsor'],
+        5 => ['label' => 'about', 'href' => '/#about'], // cat about.txt, in the home terminal
     ],
 
     // The Waybar clock's time zone.
