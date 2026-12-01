@@ -23,6 +23,7 @@
             ['kind' => 'page', 'title' => 'writing', 'meta' => 'all posts', 'href' => route('prezet.index')],
             ['kind' => 'page', 'title' => 'projects', 'meta' => 'ls -la ~/projects', 'href' => route('home').'#projects'],
             ['kind' => 'page', 'title' => 'subscribe', 'meta' => 'the newsletter', 'href' => route('home').'#subscribe'],
+            ['kind' => 'page', 'title' => 'sponsor', 'meta' => 'github sponsors', 'href' => route('prezet.page', 'sponsor')],
             ['kind' => 'command', 'title' => 'switch theme', 'meta' => 'omarchy-theme-set', 'href' => null, 'action' => 'theme'],
         ])
         ->values();
