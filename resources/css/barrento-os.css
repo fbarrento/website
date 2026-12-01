@@ -245,4 +245,50 @@
     .om-text :where(a:hover) {
         text-decoration-color: var(--accent);
     }
+
+    /* ~/writing rows: short title and code-only cover on desktop… */
+    .om-row-full,
+    .om-cover.is-sm .om-cover-path {
+        display: none;
+    }
+    /* …on phones each row becomes a stacked card: wide cover with its file name, full title. */
+    @media (max-width: 600px) {
+        .om-row {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+            padding: 12px 16px;
+        }
+        .om-row + .om-row {
+            border-top: 1px solid var(--border);
+        }
+        .om-row .om-cover.is-sm {
+            height: auto;
+            aspect-ratio: 16 / 7;
+            padding: 14px;
+            justify-content: space-between;
+        }
+        .om-row .om-cover.is-sm .om-cover-path {
+            display: block;
+            font-size: 11px;
+        }
+        .om-row .om-cover.is-sm .om-cover-code {
+            font-size: 15px;
+            font-weight: 800;
+        }
+        .om-row-short {
+            display: none;
+        }
+        .om-row-full {
+            display: inline;
+        }
+        .om-row-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        /* The phone bar has room for workspaces 1–4; "about" is the footer just below. */
+        .om-ws a:nth-child(5) {
+            display: none;
+        }
+    }
 }

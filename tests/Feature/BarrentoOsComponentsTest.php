@@ -114,3 +114,20 @@ it('renders a post row with date and tag', function () {
         ->assertSee('class="om-row"', false)
         ->assertSeeInOrder(['om-cover is-sm', 'Short', '2025-11-12', '· testing'], false);
 });
+
+it('renders the name as a heading when asked', function () {
+    $this->blade('<x-os.name tag="h1">A<br />B</x-os.name>')
+        ->assertSee('<h1 class="om-name">A<br />B<span class="om-cursor" aria-hidden="true"></span>', false);
+});
+
+it('gives a post row a phone title and file name when passed', function () {
+    $this->blade('<x-os.post-row href="/x" title="Short" full-title="Short: and long" date="2025-11-12" code="x()" path="~/writing/x.md" />')
+        ->assertSeeInOrder(['om-cover-path">x.md', 'om-row-short">Short', 'om-row-full">Short: and long'], false);
+});
+
+it('names the active theme in the footer', function () {
+    $this->blade('<x-os.footer />')
+        ->assertSee('id="about"', false)
+        ->assertSee('theme: <span x-text="theme">tokyo-night</span>', false)
+        ->assertSee('inspired by');
+});

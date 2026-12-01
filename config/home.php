@@ -15,6 +15,9 @@ declare(strict_types=1);
 
 return [
 
+    // `cat about.txt` in the terminal window: first person, plain, specific.
+    'about' => 'I lead engineering on uScore by day and write about Laravel, PHP and testing the rest of the time. From Portugal, usually with a horse nearby.',
+
     // `fastfetch`: five to seven short key => value lines.
     'facts' => [
         'os' => 'Portugal · Europe/Lisbon',
@@ -29,6 +32,7 @@ return [
     'now' => [
         ['lead', 'tech lead on uscore at axogroup'],
         ['build', 'sdks and mcp servers: phpdevkits, phpmcp'],
+        ['home', 'catarina at uni, beatriz horse-crazy'],
         ['home', 'kika is 12, trevo is 2'],
     ],
 
@@ -55,12 +59,13 @@ return [
         ],
     ],
 
-    // Footer links, written as paths: "github/ ↗".
-    'socials' => [
+    // `ls ~/elsewhere` at the foot of the terminal window, written as paths: "github/ ↗".
+    'elsewhere' => [
         'github' => 'https://github.com/fbarrento',
         'linkedin' => 'https://www.linkedin.com/in/francisco-barrento/',
         'x' => 'https://x.com/fbarrento',
         'pinkary' => 'https://pinkary.com/@fbarrento',
+        'phpdevkits' => 'https://github.com/phpdevkits',
     ],
 
 ];

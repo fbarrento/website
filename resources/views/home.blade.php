@@ -1,7 +1,6 @@
 @php
     /** @var array $author */
     /** @var \Prezet\Prezet\Data\DocumentData|null $about */
-    /** @var \Illuminate\Support\HtmlString|null $aboutHtml */
     /** @var \Illuminate\Support\Collection<int, \App\Writing\PostSummary> $posts */
     /** @var int $postCount */
 @endphp
@@ -14,19 +13,29 @@
         'image' => '/storage/images/francisco.webp',
     ])
 
-    <h1 class="sr-only">{{ $author['name'] ?? 'Francisco Barrento' }}</h1>
-
     {{-- The desktop: one viewport tall under the bar. Dwindle: terminal left, writing and now.log right. --}}
-    <x-os.tiles class="min-[901px]:min-h-[calc(100svh-var(--bar-height))] min-[901px]:grid-rows-[auto_1fr]">
-        <x-os.window label="Terminal" focused class="row-span-2">
+    <x-os.tiles id="top" class="min-[901px]:min-h-[calc(100svh-var(--bar-height))] min-[901px]:grid-rows-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <x-os.window label="Terminal" focused class="row-span-2 min-[901px]:[&>.om-window-body]:px-8">
             <x-os.prompt>whoami</x-os.prompt>
-            <x-os.name aria-hidden="true">Francisco</x-os.name>
-            <x-os.prompt>fastfetch</x-os.prompt>
+            <x-os.name tag="h1">Francisco<br />Barrento</x-os.name>
+            <x-os.prompt class="mt-1.5">fastfetch</x-os.prompt>
             <x-os.fetch :facts="config('home.facts')" />
+            <div class="flex max-w-[58ch] flex-col gap-2">
+                <x-os.prompt>cat about.txt</x-os.prompt>
+                <p class="text-base leading-[1.65]">{{ config('home.about') }}</p>
+            </div>
+            <div class="mt-auto flex flex-col gap-2 text-[14px]">
+                <x-os.prompt>ls ~/elsewhere</x-os.prompt>
+                <nav class="flex flex-wrap gap-x-7 gap-y-1" aria-label="Elsewhere">
+                    @foreach (config('home.elsewhere') as $name => $href)
+                        <a href="{{ $href }}" rel="me noopener" class="max-sm:flex max-sm:min-h-10 max-sm:items-center">{{ $name }}/ ↗</a>
+                    @endforeach
+                </nav>
+            </div>
         </x-os.window>
 
-        <x-os.window label="Writing" sm class="[&_.om-window-body]:gap-0 [&_.om-window-body]:p-0">
-            <div class="om-muted text-meta flex justify-between px-5 pt-3.5 pb-1.5">
+        <x-os.window label="Latest writing" sm class="[&_.om-window-body]:gap-0 [&_.om-window-body]:p-0">
+            <div class="om-muted text-meta flex justify-between px-5 pt-3.5 pb-1.5 max-sm:px-4 max-sm:text-small">
                 <span>~/writing</span>
                 <span>{{ $postCount }} {{ Str::plural('file', $postCount) }}</span>
             </div>
@@ -34,28 +43,32 @@
                 <x-os.post-row
                     :href="$post->href"
                     :title="$post->shortTitle"
+                    :full-title="$post->title"
                     :date="$post->date"
                     :code="$post->code"
+                    :path="$post->path"
                     :tag="$post->tag"
                 />
             @endforeach
-            <x-os.status-line file="~/writing" filetype="dir" class="mt-auto">
-                <x-slot:end><a href="{{ route('prezet.index') }}">all posts →</a></x-slot:end>
+            <x-os.status-line file="writing/" class="mt-auto">
+                <x-slot:end>utf-8 · md</x-slot:end>
             </x-os.status-line>
         </x-os.window>
 
         <x-os.window label="Now" sm>
             <x-os.now-log :lines="config('home.now')" />
-            <x-os.prompt>_<x-os.cursor /></x-os.prompt>
+            <x-os.prompt class="mt-auto">&#8203;<x-os.cursor /></x-os.prompt>
         </x-os.window>
     </x-os.tiles>
 
     {{-- Below the desktop: ordinary sections, each opening with a prompt. --}}
-    <div class="px-pane-sm sm:px-section flex flex-col gap-section py-section">
-        <section id="writing" class="flex scroll-mt-16 flex-col gap-stack" aria-labelledby="writing-title">
-            <h2 id="writing-title" class="sr-only">Latest writing</h2>
-            <x-os.prompt>ls -t ~/writing <span class="om-accent">| head -{{ $posts->count() }}</span></x-os.prompt>
-            <div class="grid gap-pane sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mx-auto w-full max-w-[1312px] px-pane-sm sm:px-section">
+        <section id="writing" class="flex scroll-mt-16 flex-col gap-7 pt-24 pb-20 max-sm:pt-16 max-sm:pb-14">
+            <div class="flex items-baseline gap-4">
+                <h2 class="text-body font-medium"><x-os.prompt>ls -t ~/writing <span class="om-accent">| head -{{ $posts->count() }}</span></x-os.prompt></h2>
+                <a href="{{ route('prezet.index') }}" class="ml-auto text-[14px]">ls ~/writing →</a>
+            </div>
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($posts as $post)
                     <x-os.post-card
                         :href="$post->href"
@@ -68,30 +81,18 @@
                     />
                 @endforeach
             </div>
-            <a href="{{ route('prezet.index') }}" class="om-muted text-meta self-start">all posts →</a>
         </section>
 
-        <section id="projects" class="flex scroll-mt-16 flex-col gap-stack" aria-labelledby="projects-title">
-            <h2 id="projects-title" class="sr-only">Projects</h2>
-            <x-os.prompt>ls -la ~/projects</x-os.prompt>
-            <x-os.project-list :projects="config('home.projects')" />
-        </section>
-
-        <div class="grid gap-section lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <section id="about" class="flex scroll-mt-16 flex-col gap-stack" aria-labelledby="about-title">
-                <h2 id="about-title" class="sr-only">About</h2>
-                <x-os.prompt>cat about.txt</x-os.prompt>
-                @if ($aboutHtml)
-                    <div class="om-text">{{ $aboutHtml }}</div>
-                @endif
+        <div class="grid gap-x-6 gap-y-8 pb-20 lg:grid-cols-12">
+            <section id="projects" class="flex scroll-mt-16 flex-col lg:col-span-7">
+                <h2 class="text-body mb-[18px] font-medium"><x-os.prompt>ls -la ~/projects</x-os.prompt></h2>
+                <x-os.project-list :projects="config('home.projects')" />
             </section>
 
-            <section id="subscribe" class="scroll-mt-16 self-start" aria-labelledby="subscribe-title">
+            <section id="subscribe" class="scroll-mt-16 self-start lg:col-span-4 lg:col-start-9" aria-labelledby="subscribe-title">
                 <div class="om-subscribe">
                     <x-os.prompt class="text-meta">subscribe --every=2w</x-os.prompt>
-                    <h2 id="subscribe-title" class="text-heading">
-                        <span class="om-muted" aria-hidden="true">## </span>What I built, what broke, what I learned.
-                    </h2>
+                    <h2 id="subscribe-title" class="text-heading">What I built, what broke, what I learned.</h2>
                     <livewire:newsletter.subscribe variant="os" />
                 </div>
             </section>

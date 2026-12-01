@@ -33,7 +33,7 @@ return [
         2 => ['label' => 'writing', 'href' => '/blog'],
         3 => ['label' => 'projects', 'href' => '/#projects'],
         4 => ['label' => 'subscribe', 'href' => '/#subscribe'],
-        5 => ['label' => 'about', 'href' => '/#about'],
+        5 => ['label' => 'about', 'href' => '/#about'], // the footer
     ],
 
     // The Waybar clock's time zone.

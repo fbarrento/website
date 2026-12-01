@@ -1,7 +1,7 @@
 {{--
     A post thumbnail drawn from the post itself: its signature command or line of code.
     Never invent code the post doesn't contain. `shell` prefixes a muted "$".
-    `sm` is the small, code-only version for ~/writing rows.
+    `sm` is the small, code-only version for ~/writing rows (its path shows only on phones).
 --}}
 @props([
     'code',
@@ -12,8 +12,8 @@
 ])
 
 <span {{ $attributes->class(['om-cover', 'is-sm' => $sm]) }}>
-    @if ($path && ! $sm)
-        <span class="om-cover-path">{{ $path }}</span>
+    @if ($path)
+        <span class="om-cover-path">{{ $sm ? basename($path) : $path }}</span>
     @endif
     <span class="om-cover-code">@if ($shell)<span class="om-muted">$</span> @endif{{ $code }}</span>
     @if ($tag && ! $sm)

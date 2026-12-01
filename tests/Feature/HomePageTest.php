@@ -10,13 +10,16 @@ it('renders every home section in order', function () {
         ->assertOk()
         ->assertSeeInOrder([
             'whoami',
+            '<h1 class="om-name">Francisco<br />Barrento',
             'fastfetch',
+            'cat about.txt',
+            'ls ~/elsewhere',
             '~/writing',
             'tail -f now.log',
             'id="writing"',
             'id="projects"',
-            'id="about"',
             'id="subscribe"',
+            '<footer id="about"',
             'inspired by',
         ], false);
 });
@@ -36,10 +39,14 @@ it('shows the facts, now.log and projects from config/home.php', function () {
         ->assertSeeInOrder(['drwxr-xr-x', 'local/', 'lives here', '[wip]'], false);
 });
 
-it('strips the title lines from the about block', function () {
+it('shows the about text and elsewhere links from config/home.php', function () {
+    config()->set('home.about', 'A short and true about line.');
+    config()->set('home.elsewhere', ['github' => 'https://github.com/someone']);
+
     $this->get('/')
-        ->assertDontSee('Hello, my name is Francisco Barrento.')
-        ->assertSee('cat about.txt');
+        ->assertSee('A short and true about line.')
+        ->assertSee('href="https://github.com/someone"', false)
+        ->assertSee('github/ ↗');
 });
 
 it('has a single title tag', function () {

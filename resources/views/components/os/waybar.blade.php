@@ -66,6 +66,7 @@
             next() {
                 this.theme = this.themes[(this.themes.indexOf(this.theme) + 1) % this.themes.length];
                 document.documentElement.dataset.theme = this.theme;
+                window.dispatchEvent(new CustomEvent('om-theme-changed', { detail: this.theme }));
                 try { localStorage.setItem(@js($storageKey), this.theme); } catch (e) {}
             },
         }"
