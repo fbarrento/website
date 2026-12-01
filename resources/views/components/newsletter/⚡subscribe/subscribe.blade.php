@@ -12,12 +12,13 @@
                     aria-hidden="true"
                 />
                 <label for="om-subscribe-email" class="om-accent text-meta">email&gt;</label>
-                <div class="flex flex-col gap-3 sm:flex-row">
+                {{-- Stacked: the box is narrow, so the input gets the full width. --}}
+                <div class="flex flex-col gap-3">
                     <input
                         id="om-subscribe-email"
                         type="email"
                         wire:model="email"
-                        class="om-input min-w-0 flex-1"
+                        class="om-input w-full min-w-0 focus:border-muted focus:ring-0"
                         placeholder="you@example.com"
                         autocomplete="email"
                         required
