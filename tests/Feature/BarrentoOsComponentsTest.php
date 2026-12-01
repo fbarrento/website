@@ -177,3 +177,10 @@ it('renders a carousel slide for every theme, painted in its own palette', funct
 it('renders the overlays on old prezet pages too', function () {
     $this->get('/blog')->assertOk()->assertSee('id="om-config"', false)->assertSee('om-carousel', false);
 });
+
+it('lets touch users swipe through the theme carousel', function () {
+    $this->blade('<x-os.overlays />')
+        ->assertSee('x-on:pointerdown="dragStart($event)"', false)
+        ->assertSee('x-on:pointerup="dragEnd($event)"', false)
+        ->assertSee('swipe to choose · tap to apply');
+});
