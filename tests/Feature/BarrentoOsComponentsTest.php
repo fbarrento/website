@@ -135,6 +135,22 @@ it('names the active theme in the footer', function (): void {
         ->assertSee('inspired by');
 });
 
+it('lists elsewhere, the site and the stack in the footer', function (): void {
+    config()->set('home.elsewhere', ['github' => 'https://github.com/someone', 'dev-null' => 'https://example.com/someone']);
+
+    $this->blade('<x-os.footer exit=":wq" />')
+        ->assertSeeInOrder(['ls ~/elsewhere', 'href="https://github.com/someone" rel="me noopener"', 'github/ ↗', 'dev-null/ ↗'], false)
+        ->assertSeeInOrder([
+            'ls ~',
+            'href="'.route('prezet.index').'"', 'writing/',
+            'href="'.route('projects').'"', 'projects/',
+            'href="'.route('home').'#about"', 'about.txt',
+            'href="'.route('prezet.page', 'sponsor').'"', 'sponsor.md',
+            'href="'.route('home').'#subscribe"', 'subscribe*',
+        ], false)
+        ->assertSeeInOrder(['uname -a', 'laravel · prezet · livewire', 'omarchy ↗', ':wq', 'made in portugal'], false);
+});
+
 it('lets a fastfetch fact link', function (): void {
     $this->blade('<x-os.fetch :facts="[\'host\' => \'[uScore](https://uscore.no)\', \'os\' => \'<b>x</b>\']" />')
         ->assertSee('<dd><a href="https://uscore.no">uScore</a></dd>', false)
