@@ -850,6 +850,23 @@
             border-inline: 0;
         }
     }
+
+    /* Category page: the directory's README, as a muted well like the front matter block. */
+    .om-category-readme {
+        max-width: var(--measure-prose);
+        padding: 14px 18px;
+        border-left: 2px solid var(--border);
+        background: var(--bg);
+        font-size: 15px;
+        line-height: 1.75;
+    }
+    .om-category-readme :where(h2, h3) {
+        font-size: 17px;
+        font-weight: 800;
+    }
+    .om-category-readme .prezet-heading {
+        display: none;
+    }
 }
 
 /*
