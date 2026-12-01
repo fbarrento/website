@@ -54,3 +54,30 @@ it('derives the path, short title and tag', function () {
         ->and($posts->first()->tag)->toBe('php')
         ->and($first->coverTag())->toBe('#001 · testing');
 });
+
+it('filters by category and tag, ignoring case', function () {
+    publishPost('fourth', '2025-12-01', ['tags' => ['Laravel', 'php']], ['category' => 'testing']);
+    $writing = app(Writing::class);
+
+    expect($writing->filter('TESTING')->pluck('number')->all())->toBe([4, 1])
+        ->and($writing->filter(tag: 'laravel')->pluck('number')->all())->toBe([4])
+        ->and($writing->filter('testing', 'laravel')->pluck('number')->all())->toBe([4])
+        ->and($writing->filter('nope'))->toBeEmpty()
+        ->and($writing->filter())->toHaveCount(4);
+});
+
+it('counts categories and tags, most used first, ties by name', function () {
+    publishPost('fourth', '2025-12-01', ['tags' => ['Laravel', 'php']], ['category' => 'testing']);
+    $writing = app(Writing::class);
+
+    expect($writing->categories()->all())->toBe(['testing' => 2])
+        ->and($writing->tags()->all())->toBe(['php' => 4, 'laravel' => 1]);
+});
+
+it('carries the excerpt, category and lowercase tags', function () {
+    $first = app(Writing::class)->all()->firstWhere('number', 1);
+
+    expect($first->excerpt)->toBe('An excerpt.')
+        ->and($first->category)->toBe('testing')
+        ->and($first->tags)->toBe(['php']);
+});
