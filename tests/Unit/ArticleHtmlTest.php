@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Writing\ArticleHtml;
 
-it('wraps phiki code blocks with the language and a yank button', function () {
+it('wraps phiki code blocks with the language and a yank button', function (): void {
     $html = '<p>x</p><pre class="phiki language-php night-owl" data-language="php" style="color: red"><code>a</code></pre>';
 
     expect(ArticleHtml::decorate($html))
@@ -13,11 +13,11 @@ it('wraps phiki code blocks with the language and a yank button', function () {
         ->toStartWith('<p>x</p>');
 });
 
-it('leaves html without code blocks alone', function () {
+it('leaves html without code blocks alone', function (): void {
     expect(ArticleHtml::decorate('<p>plain</p>'))->toBe('<p>plain</p>');
 });
 
-it('estimates reading time without the front matter, at least one minute', function () {
+it('estimates reading time without the front matter, at least one minute', function (): void {
     $words = implode(' ', array_fill(0, 660, 'word'));
 
     expect(ArticleHtml::readMinutes("---\ntitle: x\n---\n{$words}"))->toBe(3)
