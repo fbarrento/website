@@ -40,11 +40,12 @@ it('shows the facts, now.log and projects from config/home.php', function () {
 });
 
 it('shows the about text and elsewhere links from config/home.php', function () {
-    config()->set('home.about', 'A short and true about line.');
+    config()->set('home.about', ['A short and **true** about line.', 'See [this](https://example.com/x).']);
     config()->set('home.elsewhere', ['github' => 'https://github.com/someone']);
 
     $this->get('/')
-        ->assertSee('A short and true about line.')
+        ->assertSee('<p>A short and <strong>true</strong> about line.</p>', false)
+        ->assertSee('<a href="https://example.com/x">this</a>', false)
         ->assertSee('href="https://github.com/someone"', false)
         ->assertSee('github/ ↗');
 });

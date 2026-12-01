@@ -15,8 +15,13 @@ declare(strict_types=1);
 
 return [
 
-    // `cat about.txt` in the terminal window: first person, plain, specific.
-    'about' => 'I lead engineering on uScore by day and write about Laravel, PHP and testing the rest of the time. From Portugal, usually with a horse nearby.',
+    // `cat about.txt` in the terminal window: first person, plain, specific. One paragraph per
+    // item, inline markdown (links, **bold**). Facts from prezet/content/blocks/about.md.
+    'about' => [
+        "I'm a Staff Software Engineer and Tech Lead at [AxoGroup](https://axogroup.com), where I lead engineering on [uScore](https://uscore.no), a personal finance platform helping people across the Nordics make smarter financial decisions.",
+        'I build with Laravel, Inertia (Vue and React), Filament and Pest, and write about Laravel, PHP and testing. On the side I make open-source SDKs and MCP servers through [PhpDevKits](https://github.com/phpdevkits) and [PhpMCP](https://github.com/phpmcp), for services that deserve better developer support.',
+        "I live in Portugal with my daughters, Catarina (18, studying tourism at university) and Beatriz (13, the horse-crazy one). We also have Kika, our 12-year-old dog, and Trevo, a 2-year-old horse who's still learning the ropes.",
+    ],
 
     // `fastfetch`: five to seven short key => value lines.
     'facts' => [

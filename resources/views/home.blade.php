@@ -20,9 +20,13 @@
             <x-os.name tag="h1">Francisco<br />Barrento</x-os.name>
             <x-os.prompt class="mt-1.5">fastfetch</x-os.prompt>
             <x-os.fetch :facts="config('home.facts')" />
-            <div class="flex max-w-[58ch] flex-col gap-2">
+            <div class="flex flex-col gap-2">
                 <x-os.prompt>cat about.txt</x-os.prompt>
-                <p class="text-base leading-[1.65]">{{ config('home.about') }}</p>
+                <div class="om-text max-w-[80ch] gap-3 text-base leading-[1.65]">
+                    @foreach (config('home.about') as $paragraph)
+                        <p>{!! trim(Str::inlineMarkdown($paragraph, ['html_input' => 'escape'])) !!}</p>
+                    @endforeach
+                </div>
             </div>
             <div class="mt-auto flex flex-col gap-2 text-[14px]">
                 <x-os.prompt>ls ~/elsewhere</x-os.prompt>
