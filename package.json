@@ -21,13 +21,13 @@
         "prettier": "^3.6.2",
         "prettier-plugin-blade": "^2.1.21",
         "prettier-plugin-tailwindcss": "^0.7.1",
+        "puppeteer": "^25.19.0",
         "tailwindcss": "^4.1.16",
         "vite": "^7.0.7",
         "vite-plugin-watch-and-run": "^1.7.5"
     },
     "dependencies": {
         "@benbjurstrom/alpinejs-zoomable": "^0.5.0",
-        "@ryangjchandler/alpine-clipboard": "^2.3.0",
-        "puppeteer": "^24.27.0"
+        "@ryangjchandler/alpine-clipboard": "^2.3.0"
     }
 }
