@@ -185,11 +185,11 @@ it('lets touch users swipe through the theme carousel', function (): void {
         ->assertSee('swipe to choose · tap to apply');
 });
 
-it('scrolls the theme carousel with the mouse wheel or trackpad', function () {
+it('scrolls the theme carousel with the mouse wheel or trackpad', function (): void {
     $this->blade('<x-os.overlays />')->assertSee('x-on:wheel="wheel($event)"', false);
 });
 
-it('marks the bar glyphs so phones can size them up', function () {
+it('marks the bar glyphs so phones can size them up', function (): void {
     $this->blade('<x-os.waybar />')
         ->assertSee('<span class="om-bar-icon" aria-hidden="true">⌕</span>', false)
         ->assertSee('<span class="om-bar-icon" aria-hidden="true">◐</span>', false);
