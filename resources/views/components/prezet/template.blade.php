@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ config('barrento-os.themes')[0] }}">
+{{-- `dark` is permanent: Barrento OS themes are all dark, and old pages keep their dark: styles until rebuilt. --}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ config('barrento-os.themes')[0] }}" class="dark">
     <head>
         @include('partials.head')
     </head>
@@ -12,16 +13,10 @@
                     <x-prezet.alpine>
                         {{-- Alpine.js only. No layout markup added by this component --}}
 
-                        {{-- Sticky header: takes up its own space (not fixed), and aligns with main container --}}
-                        <header
-                            class="bg-background-light/95 dark:bg-background-dark/95 supports-[backdrop-filter]:bg-background-light/75 dark:supports-[backdrop-filter]:bg-background-dark/75 sticky top-0 z-30 backdrop-blur"
-                        >
-                            <div class="mx-auto max-w-6xl px-6 lg:px-4 xl:px-4">
-                                <x-prezet.header :document="[]" />
-                            </div>
-                        </header>
+                        {{-- Inside this scope so ⌕ search reaches the palette below. --}}
+                        <x-os.waybar class="om sticky top-0 z-30" />
 
-                        <main class="relative mx-auto max-w-6xl px-6 lg:px-4 xl:px-4">
+                        <main class="relative mx-auto max-w-6xl px-6 pt-6 lg:px-4 xl:px-4">
                             {{ $slot }}
                         </main>
 

@@ -1,13 +1,20 @@
 {{--
     The top bar: workspaces, the clock in Portugal time, search and theme.
-    `current` is the active workspace number (1 home … 5 about).
+    `current` is the active workspace number (1 home … 5 about). Left out, it follows
+    the route: 1 on the home page, 2 on blog pages, none elsewhere.
     Must sit inside <x-prezet.alpine> so ⌕ search can open the command palette.
 --}}
 @props([
-    'current' => 1,
+    'current' => null,
 ])
 
 @php
+    $current ??= match (true) {
+        request()->routeIs('home') => 1,
+        request()->routeIs('prezet.index', 'prezet.show') => 2,
+        default => null,
+    };
+
     $workspaces = config('barrento-os.workspaces');
     $timezone = config('barrento-os.timezone');
     $themes = config('barrento-os.themes');
@@ -20,7 +27,7 @@
             <a
                 href="{{ $workspace['href'] }}"
                 aria-label="{{ $number }} {{ $workspace['label'] }}"
-                @if ($number === (int) $current) aria-current="page" @endif
+                @if ($number === $current) aria-current="page" @endif
             >{{ $number }}</a>
         @endforeach
     </nav>

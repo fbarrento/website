@@ -55,3 +55,20 @@ it('renders the barrento os layout with the waybar and search palette', function
         ->assertSee('class="om-bar sticky top-0 z-30"', false)
         ->assertSee('searchOpen', false);
 });
+
+it('puts the waybar on the home page with workspace 1 active', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('class="om-bar om sticky top-0 z-30"', false)
+        ->assertSeeInOrder(['aria-label="1 home"', 'aria-current="page"', 'aria-label="2 writing"'], false);
+});
+
+it('marks workspace 2 on the blog', function () {
+    $this->get('/blog')
+        ->assertOk()
+        ->assertSeeInOrder(['aria-label="2 writing"', 'aria-current="page"'], false);
+});
+
+it('leaves every workspace inactive outside home and blog', function () {
+    $this->blade('<x-os.waybar />')->assertDontSee('aria-current', false);
+});

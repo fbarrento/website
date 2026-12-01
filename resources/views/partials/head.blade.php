@@ -55,15 +55,4 @@
 @stack('jsonld')
 @livewireStyles
 
-<script>
-    (function () {
-        const stored = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const useDark = stored === 'dark' || (stored === null && prefersDark);
-
-        if (useDark) {
-            document.documentElement.classList.add('dark');
-        }
-    })();
-</script>
 <title></title>
