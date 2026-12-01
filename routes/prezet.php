@@ -8,7 +8,7 @@ use App\Http\Controllers\Prezet\OgimageController;
 use App\Http\Controllers\Prezet\PageController;
 use App\Http\Controllers\Prezet\SearchController;
 use App\Http\Controllers\Prezet\ShowController;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -17,9 +17,9 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 Route::withoutMiddleware([
     ShareErrorsFromSession::class,
     StartSession::class,
-    VerifyCsrfToken::class,
+    PreventRequestForgery::class,
 ])
-    ->group(function () {
+    ->group(function (): void {
         Route::get('/img/{path}', ImageController::class)
             ->name('prezet.image')
             ->where('path', '.*');

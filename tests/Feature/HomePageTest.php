@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
-it('renders every home section in order', function () {
+it('renders every home section in order', function (): void {
     $this->get('/')
         ->assertOk()
         ->assertSeeInOrder([
@@ -24,7 +24,7 @@ it('renders every home section in order', function () {
         ], false);
 });
 
-it('shows the facts, now.log and projects from config/home.php', function () {
+it('shows the facts, now.log and projects from config/home.php', function (): void {
     config()->set('home.facts', ['os' => 'Testland']);
     config()->set('home.now', [['home', 'a true line']]);
     config()->set('home.projects', [
@@ -39,7 +39,7 @@ it('shows the facts, now.log and projects from config/home.php', function () {
         ->assertSeeInOrder(['drwxr-xr-x', 'local/', 'lives here', '[wip]'], false);
 });
 
-it('shows the about text and elsewhere links from config/home.php', function () {
+it('shows the about text and elsewhere links from config/home.php', function (): void {
     config()->set('home.about', ['A short and **true** about line.', 'See [this](https://example.com/x).']);
     config()->set('home.elsewhere', ['github' => 'https://github.com/someone']);
 
@@ -50,11 +50,11 @@ it('shows the about text and elsewhere links from config/home.php', function () 
         ->assertSee('github/ ↗');
 });
 
-it('has a single title tag', function () {
+it('has a single title tag', function (): void {
     expect(mb_substr_count($this->get('/')->getContent(), '<title>'))->toBe(1);
 });
 
-it('renders the barrento os subscribe form', function () {
+it('renders the barrento os subscribe form', function (): void {
     Livewire::test('newsletter.subscribe', ['variant' => 'os'])
         ->assertSee('email&gt;', false)
         ->assertSee('[ enter ]')
@@ -68,7 +68,7 @@ function fakeBrevo(): void
     Http::fake();
 }
 
-it('keeps the thank-you message and variant after subscribing', function () {
+it('keeps the thank-you message and variant after subscribing', function (): void {
     fakeBrevo();
 
     // Needs network: the email rule checks the domain's DNS.
@@ -81,10 +81,10 @@ it('keeps the thank-you message and variant after subscribing', function () {
         ->assertSet('email', '')
         ->assertSee('subscribed. check your inbox to confirm.');
 
-    Http::assertSent(fn ($request) => $request['email'] === 'someone@laravel.com');
+    Http::assertSent(fn ($request): bool => $request['email'] === 'someone@laravel.com');
 });
 
-it('ignores bots that fill the honeypot', function () {
+it('ignores bots that fill the honeypot', function (): void {
     fakeBrevo();
 
     Livewire::test('newsletter.subscribe')

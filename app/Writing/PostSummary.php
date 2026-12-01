@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Writing;
 
-use Carbon\Carbon;
+use Carbon\CarbonInterface;
 
 /**
  * A published post, shaped for the Barrento OS post cover, card and row components.
@@ -14,7 +14,7 @@ final readonly class PostSummary
     public function __construct(
         public string $title,
         public string $shortTitle,
-        public Carbon $date,
+        public CarbonInterface $date,
         public string $href,
         public string $path,
         public string $code,

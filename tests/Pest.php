@@ -2,6 +2,17 @@
 
 declare(strict_types=1);
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
+use Prezet\Prezet\Models\Document;
+use Symfony\Component\Yaml\Yaml;
+use Tests\TestCase;
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -13,9 +24,17 @@ declare(strict_types=1);
 |
 */
 
-pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
-    ->beforeEach(function () {
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->beforeEach(function (): void {
+        Str::createRandomStringsNormally();
+        Str::createUuidsNormally();
+        Http::preventStrayRequests();
+        Process::preventStrayProcesses();
+        Sleep::fake();
+
+        $this->freezeTime();
+
         $this->artisan('migrate', [
             '--database' => 'prezet',
             '--path' => base_path('vendor/prezet/prezet/database/migrations'),
@@ -23,7 +42,7 @@ pest()->extend(Tests\TestCase::class)
             '--no-interaction' => true,
         ]);
     })
-    ->in('Feature');
+    ->in('Browser', 'Feature', 'Unit');
 
 /*
 |--------------------------------------------------------------------------
@@ -36,9 +55,7 @@ pest()->extend(Tests\TestCase::class)
 |
 */
 
-expect()->extend('toBeOne', function () {
-    return $this->toBe(1);
-});
+expect()->extend('toBeOne', fn () => $this->toBe(1));
 
 /*
 |--------------------------------------------------------------------------
@@ -51,7 +68,7 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function something(): void
 {
     // ..
 }
@@ -59,9 +76,9 @@ function something()
 /** Seed a published (or, via $attributes, draft) Prezet article. */
 function publishPost(string $slug, string $date, array $frontmatter = [], array $attributes = []): void
 {
-    $createdAt = Carbon\Carbon::parse($date);
+    $createdAt = Date::parse($date);
 
-    Prezet\Prezet\Models\Document::factory()->create([
+    Document::factory()->create([
         'slug' => $slug,
         'filepath' => "content/articles/01-{$slug}/index.md",
         'category' => null,
@@ -76,6 +93,40 @@ function publishPost(string $slug, string $date, array $frontmatter = [], array 
             'draft' => false,
             'date' => $createdAt->toIso8601String(),
         ], $frontmatter),
+        ...$attributes,
+    ]);
+}
+
+/**
+ * Write a markdown document to the (faked) prezet disk and index it.
+ *
+ * @param  array<string, mixed>  $frontmatter
+ * @param  array<string, mixed>  $attributes
+ */
+function writeDocument(string $slug, string $filepath, array $frontmatter, string $body = '', array $attributes = []): Document
+{
+    $frontmatter = array_merge([
+        'title' => "Title of {$slug}",
+        'excerpt' => 'An excerpt.',
+        'date' => '2025-01-01T00:00:00+00:00',
+        'contentType' => 'article',
+        'author' => 'francisco',
+        'draft' => false,
+        'tags' => [],
+    ], $frontmatter);
+
+    Storage::disk('prezet')->put(
+        $filepath,
+        "---\n".Yaml::dump($frontmatter)."---\n\n".$body,
+    );
+
+    return Document::factory()->create([
+        'slug' => $slug,
+        'filepath' => $filepath,
+        'content_type' => $frontmatter['contentType'],
+        'category' => null,
+        'draft' => $frontmatter['draft'],
+        'frontmatter' => $frontmatter,
         ...$attributes,
     ]);
 }
