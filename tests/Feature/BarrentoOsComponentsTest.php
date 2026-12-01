@@ -131,3 +131,9 @@ it('names the active theme in the footer', function () {
         ->assertSee('theme: <span x-text="theme">tokyo-night</span>', false)
         ->assertSee('inspired by');
 });
+
+it('lets a fastfetch fact link', function () {
+    $this->blade('<x-os.fetch :facts="[\'host\' => \'[uScore](https://uscore.no)\', \'os\' => \'<b>x</b>\']" />')
+        ->assertSee('<dd><a href="https://uscore.no">uScore</a></dd>', false)
+        ->assertSee('&lt;b&gt;x&lt;/b&gt;', false);
+});

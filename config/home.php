@@ -23,10 +23,10 @@ return [
         "I live in Portugal with my daughters, Catarina (18, studying tourism at university) and Beatriz (13, the horse-crazy one). We also have Kika, our 12-year-old dog, and Trevo, a 2-year-old horse who's still learning the ropes.",
     ],
 
-    // `fastfetch`: five to seven short key => value lines.
+    // `fastfetch`: five to seven short key => value lines. Values take inline markdown (links).
     'facts' => [
         'os' => 'Portugal · Europe/Lisbon',
-        'host' => 'AxoGroup · uScore',
+        'host' => '[AxoGroup](https://axogroup.com) · [uScore](https://uscore.no)',
         'role' => 'Staff Software Engineer',
         'writes' => 'laravel, php, testing',
         'building' => 'PhpDevKits, PhpMCP',

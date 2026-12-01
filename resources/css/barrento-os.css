@@ -237,12 +237,15 @@
         color: var(--text);
         font-weight: 700;
     }
-    .om-text :where(a) {
+    /* Underlined links in prose: `.om-text a` matches `.om a` (which removes underlines) and wins by coming later. */
+    .om-text a,
+    .om-fetch-info dd a {
         text-decoration: underline;
         text-decoration-color: var(--text-muted);
         text-underline-offset: 4px;
     }
-    .om-text :where(a:hover) {
+    .om-text a:hover,
+    .om-fetch-info dd a:hover {
         text-decoration-color: var(--accent);
     }
 

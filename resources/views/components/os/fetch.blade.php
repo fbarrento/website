@@ -1,6 +1,7 @@
 {{--
     Fastfetch: the dithered portrait as the logo, then user@host, key/value facts and the swatches.
-    `facts` is an ordered [key => value] array: five to seven short, true lines.
+    `facts` is an ordered [key => value] array: five to seven short, true lines. Values take
+    inline markdown, so a fact can link: '[uScore](https://uscore.no)'.
     The portrait is a mask over `accent`, so it recolours with every theme. Never use the photo here.
 --}}
 @props([
@@ -30,7 +31,7 @@
         <dl>
             @foreach ($facts as $key => $value)
                 <dt>{{ $key }}</dt>
-                <dd>{{ $value }}</dd>
+                <dd>{!! trim(Str::inlineMarkdown($value, ['html_input' => 'escape'])) !!}</dd>
             @endforeach
         </dl>
         <div class="om-swatches" aria-hidden="true">
