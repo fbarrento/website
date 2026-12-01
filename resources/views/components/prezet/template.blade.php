@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="tokyo-night">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ config('barrento-os.themes')[0] }}">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="csrf-token" content="{{ csrf_token() }}" />
 
-        {{-- Barrento OS theme: apply the saved choice before first paint. Default is tokyo-night. --}}
+        {{-- Barrento OS theme: apply the saved choice before first paint. Themes live in config/barrento-os.php. --}}
         <script>
             (function () {
-                const themes = ['tokyo-night', 'catppuccin', 'gruvbox', 'everforest', 'rose-pine', 'kanagawa'];
+                const themes = @js(config('barrento-os.themes'));
                 try {
-                    const saved = localStorage.getItem('om-theme');
+                    const saved = localStorage.getItem(@js(config('barrento-os.storage_key')));
                     if (themes.includes(saved)) {
                         document.documentElement.dataset.theme = saved;
                     }

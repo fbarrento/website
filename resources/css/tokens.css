@@ -91,4 +91,5 @@
   --border-window: 2px; /* Window borders: `accent` when focused, `border` otherwise. */
   --touch-target: 44px; /* Minimum size of anything tapped on a phone. */
   --measure-prose: 70ch; /* Maximum width of article paragraphs. */
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 }

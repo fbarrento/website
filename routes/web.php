@@ -7,4 +7,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
+// Barrento OS component preview. Registered before prezet.php's catch-all {slug} route.
+if (app()->isLocal()) {
+    Route::view('/_design', 'design.preview')->name('design.preview');
+}
+
 require __DIR__.'/prezet.php';
