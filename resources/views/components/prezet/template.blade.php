@@ -13,18 +13,18 @@
                     <x-prezet.alpine>
                         {{-- Alpine.js only. No layout markup added by this component --}}
 
-                        {{-- Inside this scope so ⌕ search reaches the palette below. --}}
                         <x-os.waybar class="om sticky top-0 z-30" />
 
                         <main class="relative mx-auto max-w-6xl px-6 pt-6 lg:px-4 xl:px-4">
                             {{ $slot }}
                         </main>
 
-                        @include('partials.search-modal')
                     </x-prezet.alpine>
                 </div>
             </x-prezet.alpine>
         </div>
+        <x-os.overlays />
+
         @include('partials.body-end')
     </body>
 </html>

@@ -2,7 +2,7 @@
     The top bar: workspaces, the clock in Portugal time, search and theme.
     `current` is the active workspace number (1 home … 5 about). Left out, it follows
     the route: 1 on the home page, 2 on blog pages, none elsewhere.
-    Must sit inside <x-prezet.alpine> so ⌕ search can open the command palette.
+    ⌕ search opens the Launcher and ◐ the ThemePicker (<x-os.overlays>, via Alpine.store('os')).
 --}}
 @props([
     'current' => null,
@@ -18,7 +18,6 @@
     $workspaces = config('barrento-os.workspaces');
     $timezone = config('barrento-os.timezone');
     $themes = config('barrento-os.themes');
-    $storageKey = config('barrento-os.storage_key');
 @endphp
 
 <header {{ $attributes->class('om-bar') }}>
@@ -52,28 +51,26 @@
         <span class="om-muted om-bar-tz">· Portugal</span>
     </span>
 
-    <button type="button" class="om-bar-btn" aria-label="Search" x-on:click="openCommandPalette()">
-        ⌕ <span class="om-bar-hint">search</span> <span class="om-muted om-bar-hint">ctrl+k</span>
-    </button>
-
-    {{-- Cycles themes until the ThemePicker overlay is built. --}}
     <button
         type="button"
         class="om-bar-btn"
-        x-data="{
-            themes: @js($themes),
-            theme: document.documentElement.dataset.theme || @js($themes[0]),
-            next() {
-                this.theme = this.themes[(this.themes.indexOf(this.theme) + 1) % this.themes.length];
-                document.documentElement.dataset.theme = this.theme;
-                window.dispatchEvent(new CustomEvent('om-theme-changed', { detail: this.theme }));
-                try { localStorage.setItem(@js($storageKey), this.theme); } catch (e) {}
-            },
-        }"
-        x-on:click="next()"
-        x-bind:aria-label="'Theme: ' + theme + '. Switch theme'"
-        aria-label="Switch theme"
+        aria-label="Search"
+        aria-haspopup="dialog"
+        x-data
+        x-on:click="$store.os.openLauncher($el)"
     >
-        ◐ <span class="om-bar-hint" x-text="theme">{{ $themes[0] }}</span>
+        ⌕ <span class="om-bar-hint">search</span> <span class="om-muted om-bar-hint">ctrl+k</span>
+    </button>
+
+    <button
+        type="button"
+        class="om-bar-btn"
+        aria-haspopup="dialog"
+        x-data
+        x-on:click="$store.os.openPicker($el)"
+        x-bind:aria-label="'Theme: ' + $store.os.theme + '. Choose a theme'"
+        aria-label="Choose a theme"
+    >
+        ◐ <span class="om-bar-hint" x-text="$store.os.theme">{{ $themes[0] }}</span>
     </button>
 </header>

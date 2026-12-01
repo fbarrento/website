@@ -22,9 +22,9 @@
             </main>
 
             <x-os.footer />
-
-            @include('partials.search-modal')
         </x-prezet.alpine>
+
+        <x-os.overlays />
 
         @include('partials.body-end')
     </body>

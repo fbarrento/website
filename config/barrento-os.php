@@ -16,8 +16,8 @@ return [
 
     'themes' => ['tokyo-night', 'catppuccin', 'gruvbox', 'everforest', 'rose-pine', 'kanagawa'],
 
-    // localStorage key that remembers the visitor's theme.
-    'storage_key' => 'om-theme',
+    // localStorage key that remembers the visitor's theme (the design's ThemePicker spec).
+    'storage_key' => 'theme',
 
     /*
     |--------------------------------------------------------------------------

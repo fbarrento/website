@@ -55,3 +55,27 @@ function something()
 {
     // ..
 }
+
+/** Seed a published (or, via $attributes, draft) Prezet article. */
+function publishPost(string $slug, string $date, array $frontmatter = [], array $attributes = []): void
+{
+    $createdAt = Carbon\Carbon::parse($date);
+
+    Prezet\Prezet\Models\Document::factory()->create([
+        'slug' => $slug,
+        'filepath' => "content/articles/01-{$slug}/index.md",
+        'category' => null,
+        'draft' => false,
+        'created_at' => $createdAt,
+        'updated_at' => $createdAt,
+        'frontmatter' => array_merge([
+            'title' => "Title of {$slug}: the long part",
+            'excerpt' => 'An excerpt.',
+            'category' => null,
+            'tags' => ['php'],
+            'draft' => false,
+            'date' => $createdAt->toIso8601String(),
+        ], $frontmatter),
+        ...$attributes,
+    ]);
+}
