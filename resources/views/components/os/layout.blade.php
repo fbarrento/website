@@ -1,9 +1,9 @@
 {{--
     Barrento OS page layout: full-width desktop on the bg ground, Waybar on top.
-    `workspace` marks the active bar workspace (1 home … 5 about).
+    `workspace` marks the active bar workspace (1 home … 5 about). Left out, the Waybar works it out from the route.
 --}}
 @props([
-    'workspace' => 1,
+    'workspace' => null,
     'file' => null,
     'exit' => 'exit 0',
 ])

@@ -1,7 +1,8 @@
 {{--
     The top bar: workspaces, the clock in Portugal time, search and theme.
     `current` is the active workspace number (1 home … 5 about). Left out, it follows
-    the route: 1 on the home page, 2 on blog pages, none elsewhere.
+    the route: 1 on the home page, 2 on blog pages, 3 on projects, 4 on the sponsor page, none elsewhere.
+    Each workspace is a link showing its number and, from 1000px up, its name.
     ⌕ search opens the Launcher and ◐ the ThemePicker (<x-os.overlays>, via Alpine.store('os')).
     `file` (e.g. "~/writing/post.md") replaces the workspace labels with "nvim <file>", as on the article page.
 --}}
@@ -14,6 +15,8 @@
     $current ??= match (true) {
         request()->routeIs('home') => 1,
         request()->routeIs('prezet.index', 'prezet.show') => 2,
+        request()->routeIs('projects') => 3,
+        request()->routeIs('prezet.page') && request()->route('slug') === 'sponsor' => 4,
         default => null,
     };
 
@@ -29,11 +32,13 @@
                 href="{{ $workspace['href'] }}"
                 aria-label="{{ $number }} {{ $workspace['label'] }}"
                 @if ($number === $current) aria-current="page" @endif
-            >{{ $number }}</a>
+            ><span>{{ $number }}</span><span class="om-ws-label" aria-hidden="true">{{ $workspace['label'] }}</span></a>
         @endforeach
     </nav>
 
-    <span class="om-muted om-bar-hint truncate">{{ $file ? "nvim {$file}" : collect($workspaces)->pluck('label')->join(' · ') }}</span>
+    @if ($file)
+        <span class="om-muted om-bar-hint om-bar-file truncate">nvim {{ $file }}</span>
+    @endif
 
     <span
         class="om-bar-clock"

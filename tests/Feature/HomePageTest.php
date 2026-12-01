@@ -12,16 +12,38 @@ it('renders every home section in order', function (): void {
             'whoami',
             '<h1 class="om-name">Francisco<br />Barrento',
             'fastfetch',
+            'id="about"',
             'cat about.txt',
             'ls ~/elsewhere',
-            '~/writing',
-            'tail -f now.log',
             'id="writing"',
+            '~/writing',
+            'all posts →',
+            'tail -f now.log',
             'id="projects"',
+            'ls -la ~/projects',
             'id="subscribe"',
-            '<footer id="about"',
+            '<footer',
             'inspired by',
         ], false);
+});
+
+it('lists the site under ls ~', function (): void {
+    $this->get('/')
+        ->assertSeeInOrder([
+            'ls ~',
+            'href="'.route('prezet.index').'"', 'writing/',
+            'href="'.route('projects').'"', 'projects/',
+            'href="#about"', 'about.txt',
+            'href="'.route('prezet.page', 'sponsor').'"', 'sponsor.md',
+            'href="#subscribe"', 'subscribe*',
+            'fastfetch',
+        ], false);
+});
+
+it('lists the latest posts once, in the writing window', function (): void {
+    $this->get('/')
+        ->assertSee('href="'.route('prezet.index').'">all posts →</a>', false)
+        ->assertDontSee('| head -');
 });
 
 it('shows the facts, now.log and projects from config/home.php', function (): void {
