@@ -187,6 +187,50 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // A code block's "yank" button: copies the code without Phiki's line numbers.
+    window.Alpine.data('omYank', () => ({
+        label: 'yank',
+        timer: null,
+
+        async yank() {
+            const code = this.$root.querySelector('code').cloneNode(true);
+            code.querySelectorAll('.line-number').forEach((n) => n.remove());
+            const text = code.textContent.replace(/\s+$/, '');
+
+            try {
+                await navigator.clipboard.writeText(text);
+                this.label = 'yanked ✓';
+            } catch (e) {
+                this.label = 'copy failed';
+            }
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => (this.label = 'yank'), 1600);
+        },
+    }));
+
+    // Neovim's scroll position for the article buffer: Top, NN% or Bot.
+    window.Alpine.data('omScrollPosition', () => ({
+        position: 'Top',
+
+        init() {
+            this.$nextTick(() => this.update());
+        },
+
+        update() {
+            const article = this.$root.closest('article');
+            if (!article) return;
+            const rect = article.getBoundingClientRect();
+            const travel = rect.height - window.innerHeight;
+            if (travel <= 0) {
+                this.position = 'All';
+                return;
+            }
+            const p = -rect.top / travel;
+
+            this.position = p <= 0.01 ? 'Top' : p >= 0.99 ? 'Bot' : `${Math.round(p * 100)}%`;
+        },
+    }));
+
     window.Alpine.data('omLauncher', () => ({
         q: '',
         selected: 0,

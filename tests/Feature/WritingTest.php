@@ -87,3 +87,13 @@ it('names a post after its file when it is not an index file', function (): void
 
     expect(resolve(Writing::class)->latest(1)->first()->path)->toBe('~/writing/flat-file.md');
 });
+
+it('finds a published post by slug and lists the others', function (): void {
+    $writing = resolve(Writing::class);
+    $second = $writing->find('second');
+
+    expect($second?->number)->toBe(2)
+        ->and($writing->find('a-draft'))->toBeNull()
+        ->and($writing->find('missing'))->toBeNull()
+        ->and($writing->others($second)->pluck('number')->all())->toBe([3, 1]);
+});

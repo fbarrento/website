@@ -20,7 +20,7 @@ cover: '$ composer require fbarrento/data-factory --dev'
 **Testing with Data Objects Series**
 - **Part 1:** [Stop Writing Arrays in Your Tests](/blog/stop-writing-arrays-in-your-tests-laravel-factories-for-data-objects) ✓
 -  **Part 2:** From Laravel Factories to Framework-Agnostic ← You are here
--  **Part 3:** 🔥 Scaling to 1 Million Records (Nov 22) → [Get it first](#newsletter)
+-  **Part 3:** Scaling to 1 Million Records (Nov 22) → [Get it first](#newsletter)
 
 ---
 
@@ -97,7 +97,7 @@ Then create a factory for your Data Object:
 ```php
 use FBarrento\DataFactory\Factory;
 
-class DeploymentFactory extends Factory
+final class DeploymentFactory extends Factory
 {
     protected string $dataObject = Deployment::class;
     
@@ -125,7 +125,7 @@ Wire it up to your Data Object:
 ```php
 use FBarrento\DataFactory\Concerns\HasDataFactory;
 
-readonly class Deployment
+final readonly class Deployment
 {
     use HasDataFactory;
     
@@ -169,7 +169,7 @@ $deployment = Deployment::factory()->make([
 States let you define common variations without repeating yourself:
 
 ```php
-class DeploymentFactory extends Factory
+final class DeploymentFactory extends Factory
 {
     // ... definition() ...
     
@@ -267,7 +267,7 @@ $deployment = [
 With Data Factory, you compose factories:
 
 ```php
-class DeploymentFactory extends Factory
+final class DeploymentFactory extends Factory
 {
     protected function definition(): array
     {
@@ -305,7 +305,7 @@ Data Factory supports this through dedicated array factories:
 ```php
 use FBarrento\DataFactory\ArrayFactory;
 
-class DeploymentArrayFactory extends ArrayFactory
+final class DeploymentArrayFactory extends ArrayFactory
 {
     protected function definition(): array
     {
@@ -343,10 +343,10 @@ Perfect for testing API endpoints, JSON serialization, or when you're working wi
 When I built the [Laravel Ortto SDK](https://github.com/phpdevkits/ortto-sdk), I needed factories for testing. But I'm also building other SDKs and packages that aren't Laravel-specific.
 
 Data Factory works with:
-- ✅ Laravel projects (alongside Eloquent factories)
-- ✅ Symfony projects
-- ✅ Framework-agnostic PHP packages
-- ✅ Plain PHP projects with PEST or PHPUnit
+- Laravel projects (alongside Eloquent factories)
+- Symfony projects
+- Framework-agnostic PHP packages
+- Plain PHP projects with PEST or PHPUnit
 
 The API is familiar to Laravel developers, but you don't need Laravel. You get the elegant factory pattern everywhere.
 
@@ -355,7 +355,7 @@ The API is familiar to Laravel developers, but you don't need Laravel. You get t
 In the Laravel Cloud SDK I'm building, I use Data Factory extensively:
 
 ```php
-class ServerFactory extends Factory
+final class ServerFactory extends Factory
 {
     protected function definition(): array
     {
@@ -401,10 +401,10 @@ Clean. Readable. Maintainable. And when the Cloud API changes their server struc
 
 Data Factory is on Packagist and actively maintained. The package has:
 
-✅ 100% test coverage  
-✅ 100% type coverage (PHPStan level 9)  
-✅ Comprehensive documentation  
-✅ PHP 8.2+ with modern patterns
+✓ 100% test coverage  
+✓ 100% type coverage (PHPStan level 9)  
+✓ Comprehensive documentation  
+✓ PHP 8.2+ with modern patterns
 
 **Coming soon:**
 - `raw()` method for returning attribute arrays
@@ -414,7 +414,7 @@ Data Factory is on Packagist and actively maintained. The package has:
 
 ---
 
-## 🔥 Part 3: The 1 Million Record Challenge
+## Part 3: The 1 Million Record Challenge
 
 **Ever tried seeding 1M records for testing?** Your database crawls. Your tests timeout. Your laptop fans scream.
 
@@ -436,7 +436,7 @@ In Part 3 (Nov 22), I'll show you how to use data-factory to generate massive da
 
 ---
 
-## 📦 Try Data Factory
+## Try Data Factory
 
 Check out [Data Factory on GitHub](link) and give it a try.
 
