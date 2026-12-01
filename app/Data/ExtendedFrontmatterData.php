@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Data;
 
 use Prezet\Prezet\Data\FrontmatterData;
 use WendellAdriel\ValidatedDTO\Attributes\Rules;
 
-class ExtendedFrontmatterData extends FrontmatterData
+final class ExtendedFrontmatterData extends FrontmatterData
 {
     #[Rules(['string', 'in:article,category,video,page,block,project'])]
     public string $contentType;

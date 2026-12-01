@@ -1,18 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Rules;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+
 use function in_array;
 use function is_scalar;
 
-readonly class UnauthorizedEmailDomains implements ValidationRule
+final readonly class UnauthorizedEmailDomains implements ValidationRule
 {
-
-
     public function __construct(
         /** @see https://github.com/disposable-email-domains/disposable-email-domains/blob/master/disposable_email_blocklist.conf */
         private array $unauthorizedEmailDomains = [
@@ -3779,19 +3779,18 @@ readonly class UnauthorizedEmailDomains implements ValidationRule
     ) {}
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         $value = is_scalar($value) ? $value : '';
 
         if (Str::contains($value, '@')) {
-            [$address, $domain] = explode('@', $value, );
+            [$address, $domain] = explode('@', $value);
 
             if (in_array($domain, $this->unauthorizedEmailDomains)) {
 
                 $fail('The :attribute domain is not allowed for registration.');
-
 
             }
         } else {

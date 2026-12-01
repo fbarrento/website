@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use Illuminate\View\View;
@@ -7,7 +9,7 @@ use Prezet\Prezet\Data\DocumentData;
 use Prezet\Prezet\Models\Document;
 use Prezet\Prezet\Prezet;
 
-class HomeController extends Controller
+final class HomeController extends Controller
 {
     public function __invoke(): View
     {

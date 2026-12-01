@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Prezet;
 
 use Illuminate\View\View;
 use Prezet\Prezet\Models\Document;
 use Prezet\Prezet\Prezet;
 
-class PageController
+final class PageController
 {
     public function __invoke(string $slug): View
     {
