@@ -1,0 +1,128 @@
+{
+  "manifestVersion": 3,
+  "name": "Barrento OS",
+  "namespace": "BarrentoOS",
+  "files": [
+    "assets/Images/README.md",
+    "components/CodeBlock/README.md",
+    "components/Fastfetch/README.md",
+    "components/Frontmatter/README.md",
+    "components/Launcher/README.md",
+    "components/NowLog/README.md",
+    "components/PostCard/README.md",
+    "components/PostCover/README.md",
+    "components/PostRow/README.md",
+    "components/ProjectList/README.md",
+    "components/Prompt/README.md",
+    "components/StatusLine/README.md",
+    "components/Subscribe/README.md",
+    "components/ThemePicker/README.md",
+    "components/Waybar/README.md",
+    "components/Window/README.md",
+    "components/bundle.css",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "CodeBlock",
+      "group": "Article",
+      "summary": "A code sample in an article: file path, numbered lines, a yank button and an optional test result."
+    },
+    {
+      "name": "Fastfetch",
+      "group": "Content",
+      "summary": "The about block: the dithered portrait as the logo, then key/value lines and the colour swatches."
+    },
+    {
+      "name": "Frontmatter",
+      "group": "Article",
+      "summary": "A post's metadata shown as its YAML frontmatter."
+    },
+    {
+      "name": "Launcher",
+      "group": "Actions",
+      "summary": "Site search as a Walker-style launcher: posts, headings, projects and commands, filtered as you type."
+    },
+    {
+      "name": "NowLog",
+      "group": "Content",
+      "summary": "What Francisco is doing now, as tagged log lines."
+    },
+    {
+      "name": "PostCard",
+      "group": "Content",
+      "summary": "A post in a grid: cover, date and title."
+    },
+    {
+      "name": "PostCover",
+      "group": "Content",
+      "summary": "A post thumbnail drawn from the post itself: its signature command or line of code on a window ground."
+    },
+    {
+      "name": "PostRow",
+      "group": "Content",
+      "summary": "A post as a row in the ~/writing window: small cover, title, date and tag."
+    },
+    {
+      "name": "ProjectList",
+      "group": "Content",
+      "summary": "Projects as an ls -la listing: permissions, name, one-line description."
+    },
+    {
+      "name": "Prompt",
+      "group": "Content",
+      "summary": "A shell command line followed by its output; the backbone of every window and section."
+    },
+    {
+      "name": "StatusLine",
+      "group": "Chrome",
+      "summary": "The Neovim status line at the foot of a buffer window."
+    },
+    {
+      "name": "Subscribe",
+      "group": "Actions",
+      "summary": "The newsletter form as a command."
+    },
+    {
+      "name": "ThemePicker",
+      "group": "Actions",
+      "summary": "The theme switcher: six cards, each painted in its own theme; choosing one recolours the whole site."
+    },
+    {
+      "name": "Waybar",
+      "group": "Chrome",
+      "summary": "The top bar: workspaces, the clock in Portugal time, search and the theme picker."
+    },
+    {
+      "name": "Window",
+      "group": "Chrome",
+      "summary": "A tiled window: square, bordered, no title bar."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Images",
+      "order": [
+        "portrait-mask.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Images/portrait-mask.png",
+          "id": "e6b8655899dc94d1a1b31fb11708cc42"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Images/portrait-mask.png": {
+        "store": "blob",
+        "id": "e6b8655899dc94d1a1b31fb11708cc42",
+        "bytes": 11929,
+        "type": "image/png"
+      }
+    },
+    "blobBytesUsed": 11929
+  }
+}

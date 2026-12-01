@@ -1,0 +1,169 @@
+/* Barrento OS — generated from tokens.json */
+:root, [data-theme="tokyo-night"] {
+  --bg: #1a1b26; /* The desktop: the page ground, the gaps between windows, code-cover and code-block wells inside a window. */
+  --window: #16161e; /* Every window and the top bar. Most text sits on this. */
+  --border: #3b4261; /* Inactive window borders and hairline row dividers. Decorative only (under 3:1): never the only edge of a control. */
+  --text: #c0caf5; /* Body copy, titles and links on `window` and `bg`. */
+  --text-muted: #7f86ad; /* Prompts (❯), metadata, dates, captions, file paths on `window` and `bg` (4.5:1 or better in every theme). Also the edge of inputs. */
+  --accent: #7aa2f7; /* The one loud colour: focused window border, the name, links on hover, the active workspace, primary buttons, the dithered portrait. */
+  --accent-2: #bb9af7; /* Keys in fastfetch and frontmatter, launcher result kinds, PHP keywords in code. */
+  --green: #9ece6a; /* [build] in now.log, strings in code, the ✓ PASS line. Always paired with a word or a ✓. */
+  --yellow: #e0af68; /* [lead] in now.log, [wip] tags, numbers in code. Always paired with a word. */
+  --on-accent: var(--window); /* Text and glyphs on an `accent` fill (active workspace, NORMAL mode, primary button). */
+  --shadow-overlay: 0 30px 80px -20px #000000; /* Only the floating launcher and theme picker. */
+}
+[data-theme="catppuccin"] {
+  --bg: #1e1e2e;
+  --window: #181825;
+  --border: #45475a;
+  --text: #cdd6f4;
+  --text-muted: #a6adc8;
+  --accent: #89b4fa;
+  --accent-2: #cba6f7;
+  --green: #a6e3a1;
+  --yellow: #f9e2af;
+  --on-accent: var(--window);
+}
+[data-theme="gruvbox"] {
+  --bg: #282828;
+  --window: #1d2021;
+  --border: #504945;
+  --text: #ebdbb2;
+  --text-muted: #a89984;
+  --accent: #fabd2f;
+  --accent-2: #fe8019;
+  --green: #b8bb26;
+  --yellow: #d79921;
+  --on-accent: var(--window);
+}
+[data-theme="everforest"] {
+  --bg: #2d353b;
+  --window: #232a2e;
+  --border: #475258;
+  --text: #d3c6aa;
+  --text-muted: #9da9a0;
+  --accent: #a7c080;
+  --accent-2: #e69875;
+  --green: #83c092;
+  --yellow: #dbbc7f;
+  --on-accent: var(--window);
+}
+[data-theme="rose-pine"] {
+  --bg: #191724;
+  --window: #1f1d2e;
+  --border: #403d52;
+  --text: #e0def4;
+  --text-muted: #908caa;
+  --accent: #ebbcba;
+  --accent-2: #c4a7e7;
+  --green: #9ccfd8;
+  --yellow: #f6c177;
+  --on-accent: var(--window);
+}
+[data-theme="kanagawa"] {
+  --bg: #1f1f28;
+  --window: #16161d;
+  --border: #363646;
+  --text: #dcd7ba;
+  --text-muted: #9e9b93;
+  --accent: #7e9cd8;
+  --accent-2: #957fb8;
+  --green: #98bb6c;
+  --yellow: #e6c384;
+  --on-accent: var(--window);
+}
+:root {
+  --gap-window: 10px; /* Gap between tiled windows and around the tiling area on desktop. */
+  --gap-window-mobile: 6px; /* Gap between stacked windows on phones. */
+  --pad-window: 28px; /* Padding inside the main (focused) window. */
+  --pad-window-sm: 18px; /* Padding inside side windows, the launcher and cards on phones. */
+  --gap-stack: 22px; /* Vertical rhythm between command blocks inside a window. */
+  --pad-section: 64px; /* Side padding of page sections below the desktop. */
+  --radius-none: 0px; /* Every window, button, input and cover. The system is square: there is no other radius. */
+  --bar-height: 34px; /* Top bar on desktop. */
+  --bar-height-mobile: 44px; /* Top bar on phones (touch height). */
+  --border-window: 2px; /* Window borders: `accent` when focused, `border` otherwise. */
+  --touch-target: 44px; /* Minimum size of anything tapped on a phone. */
+  --measure-prose: 70ch; /* Maximum width of article paragraphs. */
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --text-display: 800 72px/0.95 var(--font-mono); /* The name in the terminal window on the home page, in `accent`. Steps down to `display-mobile` under 600px. */
+  --text-display-mobile: 800 46px/0.96 var(--font-mono); /* The name on phones. */
+  --text-title: 800 56px/1.04 var(--font-mono); /* A post title (h1) inside the article buffer, prefixed with a `text-muted` “# ”. */
+  --text-heading: 800 24px/1.3 var(--font-mono); /* Post h2 and the subscribe headline, prefixed with a `text-muted` “## ”. */
+  --text-card-title: 700 20px/1.3 var(--font-mono); /* Post titles under a cover in grids and lists. */
+  --text-prose: 400 17px/1.8 var(--font-mono); /* Article paragraphs, at most 70ch wide. */
+  --text-body: 400 15px/1.6 var(--font-mono); /* Window copy: fastfetch lines, about.txt, lists. */
+  --text-code: 400 14px/1.75 var(--font-mono); /* Code blocks and now.log. */
+  --text-meta: 400 13px/1.6 var(--font-mono); /* Prompts, dates, file paths and the top bar, usually in `text-muted`. */
+  --text-small: 400 12px/1.5 var(--font-mono); /* Status line, cover captions, tags. Never for sentences. */
+}
+.display {
+  font-family: var(--font-mono);
+  font-size: 72px;
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+.display-mobile {
+  font-family: var(--font-mono);
+  font-size: 46px;
+  line-height: 0.96;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+.title {
+  font-family: var(--font-mono);
+  font-size: 56px;
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.heading {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.card-title {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.prose {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  line-height: 1.8;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.75;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.meta {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}

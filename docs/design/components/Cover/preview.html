@@ -1,0 +1,29 @@
+<!-- @dsCard height=288 -->
+<!doctype html><html><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;800&display=swap">
+<style>
+html,body{margin:0;background:var(--bg)}
+.cover{position:relative;width:960px;height:288px;background:var(--bg);font-family:var(--font-mono);overflow:hidden}
+svg{position:absolute;left:0;top:0}
+.a{fill:var(--accent)}.a2{fill:var(--accent-2)}.g{fill:var(--green)}.y{fill:var(--yellow)}.w{fill:var(--border)}
+.t{rx:var(--radius-none)}
+.name{position:absolute;left:40px;bottom:58px;max-width:440px;margin:0;font-size:84px;font-weight:800;line-height:.95;letter-spacing:-.05em;color:var(--text)}
+.tag{position:absolute;left:40px;bottom:30px;max-width:440px;margin:0;font-size:13px;color:var(--text-muted)}
+</style></head><body>
+<div class="cover">
+<!--
+blocks: accent 250x268 (focused window), accent-2 200x150, green 95x108, yellow 95x108, window strip 470x14 (the bar) — all from the theme tokens
+arrangement: Hyprland dwindle tiling from x=490 to the right edge, one tall slab left, a column split right, the bar across the top
+pattern: tiles with the gap between them: "Hyprland-style tiling layout … gaps show the bg desktop" (README); the gap is the pattern
+scales: gap-window 10px between every tile and at the edges, radius-none on every tile, bar-height scaled to 14px
+-->
+<svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+<rect class="w t" x="490" y="0" width="470" height="14"/>
+<rect class="a t" x="490" y="24" width="250" height="264"/>
+<rect class="a2 t" x="750" y="24" width="210" height="146"/>
+<rect class="g t" x="750" y="180" width="100" height="108"/>
+<rect class="y t" x="860" y="180" width="100" height="108"/>
+</svg>
+<h1 class="name">Barrento<br>OS</h1>
+<p class="tag">barrento.dev as an Omarchy desktop, in six themes.</p>
+</div>
+</body></html>
