@@ -38,14 +38,6 @@
                     @endforeach
                 </div>
             </div>
-            <div class="mt-auto flex flex-col gap-2 text-[14px]">
-                <x-os.prompt>ls ~/elsewhere</x-os.prompt>
-                <nav class="flex flex-wrap gap-x-7 gap-y-1" aria-label="Elsewhere">
-                    @foreach (config('home.elsewhere') as $name => $href)
-                        <a href="{{ $href }}" rel="me noopener" class="max-sm:flex max-sm:min-h-10 max-sm:items-center">{{ $name }}/ ↗</a>
-                    @endforeach
-                </nav>
-            </div>
         </x-os.window>
 
         <x-os.window id="writing" label="Latest writing" sm class="scroll-mt-16 [&_.om-window-body]:gap-0 [&_.om-window-body]:p-0">

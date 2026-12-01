@@ -56,7 +56,7 @@ it('opens the post as a neovim buffer on workspace 2', function (): void {
         ->assertSeeInOrder(['aria-label="2 writing"', 'aria-current="page"'], false)
         ->assertSee('nvim ~/writing/stop-writing-arrays.md')
         ->assertSeeInOrder(['class="om-tabs"', 'stop-writing-arrays.md', '~/writing'], false)
-        ->assertSee(':wq · made in portugal');
+        ->assertSee('<span class="om-accent">:wq</span> · made in portugal', false);
 });
 
 it('shows the front matter block, the split title and the lede', function (): void {

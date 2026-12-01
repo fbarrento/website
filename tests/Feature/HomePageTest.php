@@ -14,7 +14,6 @@ it('renders every home section in order', function (): void {
             'fastfetch',
             'id="about"',
             'cat about.txt',
-            'ls ~/elsewhere',
             'id="writing"',
             '~/writing',
             'all posts →',
@@ -23,6 +22,7 @@ it('renders every home section in order', function (): void {
             'ls -la ~/projects',
             'id="subscribe"',
             '<footer',
+            'ls ~/elsewhere',
             'inspired by',
         ], false);
 });
