@@ -30,18 +30,19 @@
     <span
         class="om-bar-clock"
         x-data="{
-            now: '',
+            day: '',
+            time: '',
             tick() {
                 const d = new Date();
-                const day = new Intl.DateTimeFormat('en-GB', { timeZone: @js($timezone), weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace(',', '');
-                const time = new Intl.DateTimeFormat('en-GB', { timeZone: @js($timezone), hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
-                this.now = day + ' ' + time;
+                this.day = new Intl.DateTimeFormat('en-GB', { timeZone: @js($timezone), weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace(',', '');
+                this.time = new Intl.DateTimeFormat('en-GB', { timeZone: @js($timezone), hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
             },
         }"
         x-init="tick(); setInterval(() => tick(), 30000)"
     >
-        <span x-text="now">{{ now($timezone)->format('D j M H:i') }}</span>
-        <span class="om-muted">· Portugal</span>
+        <span class="om-bar-date" x-text="day">{{ now($timezone)->format('D j M') }}</span>
+        <span x-text="time">{{ now($timezone)->format('H:i') }}</span>
+        <span class="om-muted om-bar-tz">· Portugal</span>
     </span>
 
     <button type="button" class="om-bar-btn" aria-label="Search" x-on:click="openCommandPalette()">

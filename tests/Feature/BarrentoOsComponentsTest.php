@@ -43,3 +43,15 @@ it('renders the component preview page', function () {
 it('only serves the component preview locally', function () {
     $this->get('/_design')->assertNotFound();
 });
+
+it('renders the name with its cursor', function () {
+    $this->blade('<x-os.name>Francisco</x-os.name>')
+        ->assertSee('<span class="om-name">Francisco<span class="om-cursor" aria-hidden="true"></span>', false);
+});
+
+it('renders the barrento os layout with the waybar and search palette', function () {
+    $this->view('design.preview')
+        ->assertSee('data-theme="tokyo-night"', false)
+        ->assertSee('class="om-bar sticky top-0 z-30"', false)
+        ->assertSee('searchOpen', false);
+});

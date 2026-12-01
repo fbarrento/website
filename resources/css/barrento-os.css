@@ -129,4 +129,60 @@
     .om-theme .word{font-size:24px;font-weight:800;letter-spacing:-.04em;color:var(--accent)}
     .om-theme .strip{display:flex}.om-theme .strip span{flex:1;height:14px}
     @media (max-width:600px){.om-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+    /*
+    |--------------------------------------------------------------------------
+    | Site adjustments (not in bundle.css)
+    |--------------------------------------------------------------------------
+    |
+    | Fixes for widths the design's mockups don't cover. Keep the port above
+    | identical to docs/design/components/bundle.css and put changes here.
+    |
+    */
+
+    /* Windows are size containers so content (the name) can scale to them. */
+    .om-window {
+        container-type: inline-size;
+    }
+
+    /* The name: display type, fitted to its window between 36px and 72px. */
+    .om-name {
+        font-size: clamp(36px, 18cqi, 72px);
+        line-height: 0.95;
+        font-weight: 800;
+        letter-spacing: -0.055em;
+        color: var(--accent);
+        white-space: nowrap;
+    }
+
+    /* The status line never wraps; the file name gives way first. */
+    .om-status {
+        white-space: nowrap;
+        overflow: hidden;
+        min-width: 0;
+    }
+    .om-status > span:nth-child(2) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+    }
+
+    /* Between 600px and 800px the bar has no room for button labels. */
+    @media (max-width: 800px) {
+        .om-bar .om-bar-hint {
+            display: none;
+        }
+    }
+
+    /* Phones: the clock drops "· Portugal", then the date, so the bar never clips. */
+    @media (max-width: 600px) {
+        .om-bar-tz {
+            display: none;
+        }
+    }
+    @media (max-width: 480px) {
+        .om-bar-date {
+            display: none;
+        }
+    }
 }
