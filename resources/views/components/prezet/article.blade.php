@@ -10,7 +10,7 @@
         <div class="text-muted-foreground text-sm">
             @if ($article->category)
                 <a
-                    href="{{ route('prezet.show', ['slug' => strtolower($article->category)]) }}"
+                    href="{{ route('prezet.index', ['category' => strtolower($article->category)]) }}"
                     class="font-medium text-zinc-900 transition-all hover:opacity-75 dark:text-white"
                 >
                     {{ $article->category }}

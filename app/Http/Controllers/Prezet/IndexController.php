@@ -38,7 +38,8 @@ final class IndexController
             ->where('draft', false);
 
         if ($category) {
-            $query->where('category', $category);
+            // Front matter mixes "testing" and "Testing"; links send lowercase.
+            $query->whereRaw('lower(category) = ?', [mb_strtolower($category)]);
         }
 
         if ($tag) {
