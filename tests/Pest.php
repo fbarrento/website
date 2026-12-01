@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use Pest\Browser\Api\AwaitableWebpage;
+use Pest\Browser\Api\On;
+use Pest\Browser\Api\PendingAwaitablePage;
+use Pest\Browser\Api\Webpage;
 use Prezet\Prezet\Models\Document;
 use Symfony\Component\Yaml\Yaml;
 use Tests\TestCase;
@@ -129,4 +133,38 @@ function writeDocument(string $slug, string $filepath, array $frontmatter, strin
         'frontmatter' => $frontmatter,
         ...$attributes,
     ]);
+}
+
+/**
+ * Wait (up to 3s) until the JavaScript condition holds, e.g. until Alpine has finished opening an overlay.
+ */
+function waitUntil(AwaitableWebpage|On|PendingAwaitablePage|Webpage $page, string $condition): AwaitableWebpage|On|PendingAwaitablePage|Webpage
+{
+    $label = json_encode($condition, JSON_THROW_ON_ERROR);
+
+    $page->script(<<<JS
+        new Promise((resolve, reject) => {
+            const deadline = Date.now() + 3000;
+            const check = () => {
+                if ({$condition}) return resolve(true);
+                if (Date.now() > deadline) return reject(new Error('Timed out waiting for: ' + {$label}));
+                requestAnimationFrame(check);
+            };
+            check();
+        })
+    JS);
+
+    return $page;
+}
+
+/** Click ⌕ in the bar and wait until the launcher has focused its search field. */
+function openLauncher(AwaitableWebpage|On|PendingAwaitablePage|Webpage $page): AwaitableWebpage|On|PendingAwaitablePage|Webpage
+{
+    return waitUntil($page->click('button.om-bar-btn[aria-label="Search"]'), "document.activeElement?.id === 'om-launcher-q'");
+}
+
+/** Click ◐ in the bar and wait until the theme picker has focused the current theme's card. */
+function openThemePicker(AwaitableWebpage|On|PendingAwaitablePage|Webpage $page): AwaitableWebpage|On|PendingAwaitablePage|Webpage
+{
+    return waitUntil($page->click('button.om-bar-btn[aria-haspopup="dialog"]:not([aria-label="Search"])'), "document.activeElement?.matches('.om-slide.is-current')");
 }

@@ -116,7 +116,7 @@ When working with blog content:
 
 - All tests use Pest v5; every test runs with stray HTTP requests and processes prevented, `Sleep` faked and time frozen (see `tests/Pest.php`)
 - Feature tests in `tests/Feature/`, unit tests in `tests/Unit/`
-- Browser tests should go in `tests/Browser/` (Pest browser plugin installed)
+- Browser tests go in `tests/Browser/` (Pest browser plugin + Playwright Chromium; run `npx playwright install chromium` once locally). Open overlays with the `openLauncher()` / `openThemePicker()` helpers in `tests/Pest.php`: they wait for Alpine to finish opening, so key presses aren't lost to the open watchers. Use `waitUntil()` for other async UI state; `assertScript()` does not retry
 - `tests/Unit/ArchTest.php` enforces the php, strict, laravel and security arch presets: classes are `final`, use `declare(strict_types=1)`, and have no protected methods
 - Code coverage must stay at exactly 100%; use the `writeDocument()` helper in `tests/Pest.php` with `Storage::fake('prezet')` to test Prezet pages
 
