@@ -185,4 +185,9 @@
             display: none;
         }
     }
+
+    /* A thinner cursor than the design's 0.55em block. Tune --om-cursor-width. */
+    .om-cursor {
+        width: var(--om-cursor-width, 0.3em);
+    }
 }
