@@ -18,7 +18,7 @@ cover: '$people = PersonData::factory()->count(54)->make();'
 **Testing with Data Objects Series**
 - **Part 1:** Stop Writing Arrays in Your Tests ← You are here
 - **Part 2:** [From Laravel Factories to Framework-Agnostic](/blog/testing/building-data-factory-package) ✓
-- **Part 3:** 🔥 Scaling to 1 Million Records (Nov 22) → [Get it first](#newsletter)
+- **Part 3:** Scaling to 1 Million Records (Nov 22) → [Get it first](#newsletter)
 
 ---
 
@@ -87,7 +87,7 @@ This is what Laravel's factory pattern does for Eloquent models, but we can hija
 First, we need a Data Object. Mine implements Laravel's `Arrayable` interface because our HTTP client (Saloon) transforms arrays into JSON payloads for the API:
 
 ```php
-class PersonData implements Arrayable
+final class PersonData implements Arrayable
 {
     public function __construct(
         public string|int $id,
@@ -254,7 +254,7 @@ Laravel's factory calls this internally when it needs to create a fresh instance
 Now we wire up the factory to the Data Object:
 
 ```php
-class PersonData implements Arrayable
+final class PersonData implements Arrayable
 {
     // ... constructor and toArray() ...
 
