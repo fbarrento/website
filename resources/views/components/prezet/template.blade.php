@@ -1,11 +1,30 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="tokyo-night">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="csrf-token" content="{{ csrf_token() }}" />
 
+        {{-- Barrento OS theme: apply the saved choice before first paint. Default is tokyo-night. --}}
+        <script>
+            (function () {
+                const themes = ['tokyo-night', 'catppuccin', 'gruvbox', 'everforest', 'rose-pine', 'kanagawa'];
+                try {
+                    const saved = localStorage.getItem('om-theme');
+                    if (themes.includes(saved)) {
+                        document.documentElement.dataset.theme = saved;
+                    }
+                } catch (e) {}
+            })();
+        </script>
+
         <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap"
+            rel="stylesheet"
+        />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" />
 
         <x-prezet.meta />

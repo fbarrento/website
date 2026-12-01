@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './tokens.css';
 
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
@@ -9,10 +10,88 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+|--------------------------------------------------------------------------
+| Barrento OS tokens as Tailwind utilities
+|--------------------------------------------------------------------------
+|
+| `inline` keeps each utility pointing at the live CSS variable, so switching
+| `data-theme` on <html> recolours everything without a rebuild.
+|
+| Colours:  bg-bg, bg-window, border-border, text-text, text-muted,
+|           text-accent, text-accent-2, text-green, text-yellow, text-on-accent
+| Spacing:  gap-tile, gap-tile-mobile, p-pane, p-pane-sm, gap-stack,
+|           px-section, h-bar, h-bar-mobile, min-h-touch, min-w-touch
+| Type:     text-display, text-display-mobile, text-title, text-heading,
+|           text-card-title, text-prose, text-body, text-code, text-meta, text-small
+| Width:    max-w-measure
+| Shadow:   shadow-overlay (Launcher and ThemePicker only)
+*/
+@theme inline {
+    --color-bg: var(--bg);
+    --color-window: var(--window);
+    --color-border: var(--border);
+    --color-text: var(--text);
+    --color-muted: var(--text-muted);
+    --color-accent: var(--accent);
+    --color-accent-2: var(--accent-2);
+    --color-green: var(--green);
+    --color-yellow: var(--yellow);
+    --color-on-accent: var(--on-accent);
+
+    --spacing-tile: var(--gap-window);
+    --spacing-tile-mobile: var(--gap-window-mobile);
+    --spacing-pane: var(--pad-window);
+    --spacing-pane-sm: var(--pad-window-sm);
+    --spacing-stack: var(--gap-stack);
+    --spacing-section: var(--pad-section);
+    --spacing-bar: var(--bar-height);
+    --spacing-bar-mobile: var(--bar-height-mobile);
+    --spacing-touch: var(--touch-target);
+
+    --container-measure: var(--measure-prose);
+}
+
+/* Not a @theme entry: Tailwind's --shadow-overlay would shadow the token's own variable. */
+@utility shadow-overlay {
+    box-shadow: var(--shadow-overlay);
+}
+
 @theme {
-    --font-sans:
-        Inter, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+    /* One family: JetBrains Mono. */
+    --font-sans: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+
+    --text-display: 72px;
+    --text-display--line-height: 0.95;
+    --text-display--font-weight: 800;
+    --text-display--letter-spacing: -0.055em;
+    --text-display-mobile: 46px;
+    --text-display-mobile--line-height: 0.96;
+    --text-display-mobile--font-weight: 800;
+    --text-display-mobile--letter-spacing: -0.055em;
+    --text-title: 56px;
+    --text-title--line-height: 1.04;
+    --text-title--font-weight: 800;
+    --text-title--letter-spacing: -0.05em;
+    --text-heading: 24px;
+    --text-heading--line-height: 1.3;
+    --text-heading--font-weight: 800;
+    --text-heading--letter-spacing: -0.03em;
+    --text-card-title: 20px;
+    --text-card-title--line-height: 1.3;
+    --text-card-title--font-weight: 700;
+    --text-card-title--letter-spacing: -0.02em;
+    --text-prose: 17px;
+    --text-prose--line-height: 1.8;
+    --text-body: 15px;
+    --text-body--line-height: 1.6;
+    --text-code: 14px;
+    --text-code--line-height: 1.75;
+    --text-meta: 13px;
+    --text-meta--line-height: 1.6;
+    --text-small: 12px;
+    --text-small--line-height: 1.5;
 
     --container-8xl: 88rem;
 
