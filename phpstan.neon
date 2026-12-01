@@ -11,9 +11,18 @@ parameters:
         - config
         - database
         - public
+        - resources/views
         - routes
 
+    excludePaths:
+        - resources/views/*.blade.php
 
     level: max
 
     tmpDir: tmp/phpstan
+
+    ignoreErrors:
+        -
+            # Livewire single-file components are a bare `new class extends Component` expression.
+            identifier: expr.resultUnused
+            path: resources/views/components/*/⚡*/*.php
