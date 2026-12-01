@@ -64,18 +64,18 @@ return [
         ],
     ],
 
-    // `ls ~/elsewhere` at the foot of the terminal window, written as paths: "github/ ↗".
     // GitHub Sponsors listings: mine, and PhpDevKits' for teams that use its packages.
     'sponsor' => [
         'github' => 'https://github.com/sponsors/fbarrento',
         'phpdevkits' => 'https://github.com/sponsors/phpdevkits',
     ],
 
+    // `ls ~/elsewhere` in the footer, written as paths: "github/ ↗".
     'elsewhere' => [
         'github' => 'https://github.com/fbarrento',
         'linkedin' => 'https://www.linkedin.com/in/francisco-barrento/',
         'x' => 'https://x.com/fbarrento',
-        'pinkary' => 'https://pinkary.com/@fbarrento',
+        'dev-null' => 'https://dev-null.sh/@fbarrento',
         'phpdevkits' => 'https://github.com/phpdevkits',
     ],
 
