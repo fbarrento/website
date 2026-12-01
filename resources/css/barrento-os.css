@@ -290,7 +290,7 @@
             font-weight: 800;
             letter-spacing: -0.02em;
         }
-        /* The phone bar has room for workspaces 1–4; about.txt is listed under `ls ~` on the home page. */
+        /* The phone bar has room for workspaces 1–4; about.md is listed under `ls ~` on the home page and in the footer. */
         .om-ws a:nth-child(5) {
             display: none;
         }

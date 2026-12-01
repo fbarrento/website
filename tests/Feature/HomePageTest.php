@@ -33,7 +33,7 @@ it('lists the site under ls ~', function (): void {
             'ls ~',
             'href="'.route('prezet.index').'"', 'writing/',
             'href="'.route('projects').'"', 'projects/',
-            'href="#about"', 'about.txt',
+            'href="'.route('prezet.page', 'about').'"', 'about.md',
             'href="'.route('prezet.page', 'sponsor').'"', 'sponsor.md',
             'href="#subscribe"', 'subscribe*',
             'fastfetch',

@@ -23,7 +23,7 @@
                 <nav class="om-site flex flex-wrap gap-x-7 gap-y-1" aria-label="Site">
                     <a href="{{ route('prezet.index') }}" class="is-dir max-sm:flex max-sm:min-h-10 max-sm:items-center">writing/</a>
                     <a href="{{ route('projects') }}" class="is-dir max-sm:flex max-sm:min-h-10 max-sm:items-center">projects/</a>
-                    <a href="#about" class="max-sm:flex max-sm:min-h-10 max-sm:items-center">about.txt</a>
+                    <a href="{{ route('prezet.page', 'about') }}" class="max-sm:flex max-sm:min-h-10 max-sm:items-center">about.md</a>
                     <a href="{{ route('prezet.page', 'sponsor') }}" class="max-sm:flex max-sm:min-h-10 max-sm:items-center">sponsor.md</a>
                     <a href="#subscribe" class="is-exec max-sm:flex max-sm:min-h-10 max-sm:items-center">subscribe*</a>
                 </nav>

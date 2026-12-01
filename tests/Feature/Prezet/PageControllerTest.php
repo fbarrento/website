@@ -44,14 +44,15 @@ it('renders the sponsor page with its aside', function (): void {
 });
 
 it('renders other pages without an aside', function (): void {
-    writeDocument('about', 'content/pages/about.md', ['title' => 'About', 'contentType' => 'page'], "Hello.\n");
+    writeDocument('colophon', 'content/pages/colophon.md', ['title' => 'Colophon', 'slug' => 'colophon', 'contentType' => 'page'], "Hello.\n");
 
-    $this->get(route('prezet.page', ['slug' => 'about']))
+    $this->get(route('prezet.page', ['slug' => 'colophon']))
         ->assertOk()
-        ->assertSee('about.md')
+        ->assertSee('colophon.md')
         ->assertSee('Hello.')
         ->assertDontSee('Sponsor my open-source work.')
-        ->assertDontSee('id="sponsor-title"', false);
+        ->assertDontSee('id="sponsor-title"', false)
+        ->assertDontSee('tail -f now.log');
 });
 
 it('lists the sponsor page in the launcher', function (): void {
@@ -61,4 +62,25 @@ it('lists the sponsor page in the launcher', function (): void {
         ->assertOk()
         ->assertSee(route('prezet.page', 'sponsor'), false)
         ->assertSee('github sponsors');
+});
+
+it('renders the about page with fastfetch and now.log beside it', function (): void {
+    config()->set('home.facts', ['os' => 'Testland']);
+    config()->set('home.now', [['home', 'a true line']]);
+    writeDocument('about', 'content/pages/about.md', ['title' => 'About', 'slug' => 'about', 'contentType' => 'page'], "I build **things**.\n");
+
+    $this->get(route('prezet.page', ['slug' => 'about']))
+        ->assertOk()
+        ->assertSeeInOrder(['aria-label="5 about"', 'aria-current="page"'], false)
+        ->assertSee('nvim ~/about.md')
+        ->assertSee('<strong>things</strong>', false)
+        ->assertSeeInOrder(['fastfetch', '<dt>os</dt>', '<dd>Testland</dd>', 'tail -f now.log', 'a true line'], false)
+        ->assertDontSee('id="sponsor-title"', false);
+});
+
+it('lists the about page in the launcher', function (): void {
+    writeDocument('about', 'content/pages/about.md', ['title' => 'About', 'slug' => 'about', 'contentType' => 'page']);
+
+    $this->get(route('prezet.page', ['slug' => 'about']))
+        ->assertSee('cat ~/about.md');
 });
