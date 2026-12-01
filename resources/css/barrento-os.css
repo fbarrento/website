@@ -140,8 +140,9 @@
     |
     */
 
-    /* Windows are size containers so content (the name) can scale to them. */
-    .om-window {
+    /* Window bodies are size containers so content (the name) scales to the
+       space inside the padding, not to the whole window. */
+    .om-window-body {
         container-type: inline-size;
     }
 
