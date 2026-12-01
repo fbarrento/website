@@ -21,6 +21,10 @@ final readonly class PostSummary
         public bool $shell,
         public int $number,
         public ?string $tag,
+        public ?string $category = null,
+        /** @var list<string> Lowercase front matter tags. */
+        public array $tags = [],
+        public ?string $excerpt = null,
     ) {}
 
     /** The cover tag line, e.g. "#003 · testing". */

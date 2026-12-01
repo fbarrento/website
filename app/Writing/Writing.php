@@ -16,11 +16,11 @@ use Prezet\Prezet\Models\Document;
 final class Writing
 {
     /**
-     * The newest published posts, newest first. Numbers follow publication order (#001 is the first post).
+     * Every published post, newest first. Numbers follow publication order (#001 is the first post).
      *
      * @return Collection<int, PostSummary>
      */
-    public function latest(int $limit = 3): Collection
+    public function all(): Collection
     {
         return app(Document::class)::query()
             ->where('content_type', 'article')
@@ -33,8 +33,53 @@ final class Writing
                 $index + 1,
             ))
             ->reverse()
-            ->take($limit)
             ->values();
+    }
+
+    /**
+     * The newest published posts, newest first.
+     *
+     * @return Collection<int, PostSummary>
+     */
+    public function latest(int $limit = 3): Collection
+    {
+        return $this->all()->take($limit)->values();
+    }
+
+    /**
+     * Published posts in a category and/or with a tag, newest first. Matching ignores case.
+     *
+     * @return Collection<int, PostSummary>
+     */
+    public function filter(?string $category = null, ?string $tag = null): Collection
+    {
+        $category = $category === null || $category === '' ? null : Str::lower($category);
+        $tag = $tag === null || $tag === '' ? null : Str::lower($tag);
+
+        return $this->all()
+            ->when($category, fn (Collection $posts) => $posts->filter(fn (PostSummary $post): bool => $post->category === $category))
+            ->when($tag, fn (Collection $posts) => $posts->filter(fn (PostSummary $post): bool => in_array($tag, $post->tags, true)))
+            ->values();
+    }
+
+    /**
+     * Categories with their post counts, most posts first, then by name.
+     *
+     * @return Collection<string, int>
+     */
+    public function categories(): Collection
+    {
+        return $this->countBy(fn (PostSummary $post): array => $post->category === null ? [] : [$post->category]);
+    }
+
+    /**
+     * Tags with their post counts, most posts first, then by name.
+     *
+     * @return Collection<string, int>
+     */
+    public function tags(): Collection
+    {
+        return $this->countBy(fn (PostSummary $post): array => $post->tags);
     }
 
     /** Total number of published posts. */
@@ -55,7 +100,12 @@ final class Writing
         $code = $cover ?? "\$ cat ~/writing/{$name}.md";
         $shell = str_starts_with($code, '$ ');
 
-        $tag = $post->category ?: ($frontmatter->tags[0] ?? null);
+        $category = $post->category ? Str::lower($post->category) : null;
+        $tags = array_values(array_unique(array_map(
+            fn (string $tag): string => Str::lower(mb_trim($tag)),
+            $frontmatter->tags ?? [],
+        )));
+        $tag = $category ?? ($tags[0] ?? null);
 
         return new PostSummary(
             title: $frontmatter->title,
@@ -66,8 +116,24 @@ final class Writing
             code: $shell ? mb_substr($code, 2) : $code,
             shell: $shell,
             number: $number,
-            tag: $tag === null ? null : Str::lower($tag),
+            tag: $tag,
+            category: $category,
+            tags: $tags,
+            excerpt: $frontmatter->excerpt ?: null,
         );
+    }
+
+    /**
+     * @param  callable(PostSummary): list<string>  $keys
+     * @return Collection<string, int>
+     */
+    private function countBy(callable $keys): Collection
+    {
+        return $this->all()
+            ->flatMap($keys)
+            ->countBy()
+            ->sortKeys()
+            ->sortDesc(); // stable: ties stay in name order
     }
 
     /**

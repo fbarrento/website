@@ -1,146 +1,128 @@
 @php
-    use Illuminate\Support\Collection;
-    use Prezet\Prezet\Data\DocumentData;
+    /** @var \Illuminate\Support\Collection<string, \Illuminate\Support\Collection<int, \App\Writing\PostSummary>> $postsByYear */
+    /** @var int $postCount */
+    /** @var int $total */
+    /** @var \Illuminate\Support\Collection<string, int> $categories */
+    /** @var \Illuminate\Support\Collection<string, int> $tags */
+    /** @var string|null $currentCategory */
+    /** @var string|null $currentTag */
+
+    $filtered = $currentCategory !== null || $currentTag !== null;
+    $flags = collect(['category' => $currentCategory, 'tag' => $currentTag])->filter();
+    $flagLine = $flags->map(fn (string $value, string $flag): string => "--{$flag}={$value}")->implode(' ');
 @endphp
 
-@php
-    /* @var array $nav */
-    /* @var array|null|string $currentTag */
-    /* @var array|null|string $currentCategory */
-    /* @var Collection<int,DocumentData> $articles */
-    /* @var Collection $postsByYear */
-    /* @var Collection $allCategories */
-    /* @var Collection $allTags */
-@endphp
-
-<x-prezet.template>
+<x-os.layout :workspace="2">
     @seo([
-        'title' => 'Francisco Barrento',
-        'description' =>
-            'Laravel tutorials, PHP development tips, and testing best practices. Learn about Inertia, Pest, AI integration, and building maintainable applications.',
-        'url' => route('prezet.index'),
+        'title' => $filtered ? 'Writing · '.$flags->implode(' · ') : 'Writing',
+        'description' => 'Posts by Francisco Barrento on Laravel, PHP and testing: what I built, what broke and what I learned.',
+        'url' => route('prezet.index', $flags->all()),
     ])
 
-    <div class="mx-auto max-w-6xl pt-12 sm:pt-16 lg:pt-20">
-        <h1 class="text-3xl !leading-snug font-bold sm:text-4xl lg:text-5xl lg:!leading-tight dark:text-white">Blog</h1>
+    <x-os.tiles class="min-[901px]:min-h-[calc(100svh-var(--bar-height))] max-lg:grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px]">
+        {{-- The listing: every post, newest first, grouped by year. --}}
+        <x-os.window label="Writing" focused class="[&>.om-window-body]:gap-0 [&>.om-window-body]:p-0">
+            <div class="flex flex-1 flex-col gap-stack p-pane max-sm:p-pane-sm min-[901px]:px-8">
+                <div class="flex flex-col gap-2">
+                    <x-os.prompt>
+                        ls -t ~/writing @if ($filtered)<span class="om-accent">{{ $flagLine }}</span>@endif
+                    </x-os.prompt>
+                    <h1 class="text-title font-extrabold tracking-[-0.03em]">Writing</h1>
+                    <p class="om-muted text-meta">
+                        @if ($filtered)
+                            {{ $postCount }} of {{ $total }} {{ Str::plural('post', $total) }}
+                            · <a href="{{ route('prezet.index') }}" class="underline decoration-[var(--text-muted)] underline-offset-4">clear filter</a>
+                        @else
+                            {{ $total }} {{ Str::plural('post', $total) }} on laravel, php and testing. What I built, what broke, what I learned.
+                        @endif
+                    </p>
+                </div>
 
-        <div class="mb-6 justify-between sm:flex md:mb-8">
-            <p class="text-lg leading-7 text-gray-600 dark:text-gray-400">All latest Barrento's posts in one place.</p>
-            <div class="mt-4 block sm:mt-0">
-                @if ($currentTag)
-                    <span
-                        class="inline-flex items-center gap-x-0.5 rounded-md bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-600 ring-1 ring-gray-500/10 ring-inset dark:bg-[#1a1a1a] dark:text-gray-300 dark:ring-[#3E3E3A]"
-                    >
-                        <x-prezet.icon-tag class="mr-1 size-3.5" />
-
-                        {{ strtoupper($currentTag) }}
-                        <a
-                            href="{{ route('prezet.index', array_filter(request()->except('tag'))) }}"
-                            class="group relative -mr-1 h-3.5 w-3.5 rounded-xs hover:bg-gray-500/20 dark:hover:bg-gray-600/30"
-                        >
-                            <span class="sr-only">Remove</span>
-                            <svg
-                                viewBox="0 0 14 14"
-                                class="h-3.5 w-3.5 stroke-gray-600/50 group-hover:stroke-gray-600/75 dark:stroke-gray-400/50 dark:group-hover:stroke-gray-400/75"
-                            >
-                                <path d="M4 4l6 6m0-6l-6 6" />
-                            </svg>
-                            <span class="absolute -inset-1"></span>
-                        </a>
-                    </span>
-                @endif
-
-                @if ($currentCategory)
-                    <span
-                        class="inline-flex items-center gap-x-0.5 rounded-md bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-600 ring-1 ring-gray-500/10 ring-inset dark:bg-[#1a1a1a] dark:text-gray-300 dark:ring-[#3E3E3A]"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke-width="1.5"
-                            stroke="currentColor"
-                            class="mr-1 size-3.5"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"
-                            />
-                        </svg>
-
-                        {{ $currentCategory }}
-                        <a
-                            href="{{ route('prezet.index', array_filter(request()->except('category'))) }}"
-                            class="group relative -mr-1 h-3.5 w-3.5 rounded-xs hover:bg-gray-500/20 dark:hover:bg-gray-600/30"
-                        >
-                            <span class="sr-only">Remove</span>
-                            <svg
-                                viewBox="0 0 14 14"
-                                class="h-3.5 w-3.5 stroke-gray-600/50 group-hover:stroke-gray-600/75 dark:stroke-gray-400/50 dark:group-hover:stroke-gray-400/75"
-                            >
-                                <path d="M4 4l6 6m0-6l-6 6" />
-                            </svg>
-                            <span class="absolute -inset-1"></span>
-                        </a>
-                    </span>
-                @endif
-
-                @if ($currentAuthor)
-                    <span
-                        class="inline-flex items-center gap-x-0.5 rounded-md bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-600 ring-1 ring-gray-500/10 ring-inset dark:bg-[#1a1a1a] dark:text-gray-300 dark:ring-[#3E3E3A]"
-                    >
-                        <img
-                            src="{{ $currentAuthor['image'] }}"
-                            alt="{{ $currentAuthor['name'] }}"
-                            class="mr-1 h-3.5 w-3.5 rounded-full"
-                        />
-                        {{ $currentAuthor['name'] }}
-                        <a
-                            href="{{ route('prezet.index', array_filter(request()->except('author'))) }}"
-                            class="group relative -mr-1 h-3.5 w-3.5 rounded-xs hover:bg-gray-500/20 dark:hover:bg-gray-600/30"
-                        >
-                            <span class="sr-only">Remove</span>
-                            <svg
-                                viewBox="0 0 14 14"
-                                class="h-3.5 w-3.5 stroke-gray-600/50 group-hover:stroke-gray-600/75 dark:stroke-gray-400/50 dark:group-hover:stroke-gray-400/75"
-                            >
-                                <path d="M4 4l6 6m0-6l-6 6" />
-                            </svg>
-                            <span class="absolute -inset-1"></span>
-                        </a>
-                    </span>
-                @endif
+                @forelse ($postsByYear as $year => $posts)
+                    <section class="flex flex-col gap-5" aria-labelledby="year-{{ $year }}">
+                        <h2 id="year-{{ $year }}" class="om-muted text-meta flex items-center gap-3">
+                            <span>{{ $year }}</span>
+                            <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
+                            <span>{{ $posts->count() }} {{ Str::plural('file', $posts->count()) }}</span>
+                        </h2>
+                        <div class="flex flex-col gap-9">
+                            @foreach ($posts as $post)
+                                <x-os.post-entry
+                                    :href="$post->href"
+                                    :title="$post->title"
+                                    :date="$post->date"
+                                    :code="$post->code"
+                                    :path="$post->path"
+                                    :tag="$post->tag"
+                                    :cover-tag="$post->coverTag()"
+                                    :shell="$post->shell"
+                                    :excerpt="$post->excerpt"
+                                />
+                            @endforeach
+                        </div>
+                    </section>
+                @empty
+                    <p class="om-muted">
+                        ls: no posts with {{ $flagLine }}.
+                        <a href="{{ route('prezet.index') }}" class="om-accent">ls ~/writing →</a>
+                    </p>
+                @endforelse
             </div>
-        </div>
 
-        @foreach ($postsByYear as $year => $posts)
-            <section class="mb-12">
-                <div class="relative">
-                    <div class="absolute inset-0 flex items-center">
-                        <div class="w-full border-t border-[#e3e3e0] dark:border-[#3E3E3A]"></div>
-                    </div>
-                    <div class="relative flex justify-start">
-                        <span
-                            class="bg-white pr-4 text-xl font-bold text-gray-500 dark:bg-[#0a0a0a] dark:text-gray-400"
+            <x-os.status-line file="writing/" filetype="dir">
+                <x-slot:end>{{ $postCount }} {{ Str::plural('file', $postCount) }}</x-slot:end>
+            </x-os.status-line>
+        </x-os.window>
+
+        <div class="flex min-w-0 flex-col gap-[inherit]">
+            {{-- Categories as a directory tree. Each one filters the listing. --}}
+            <x-os.window label="Categories" sm>
+                <x-os.prompt>tree -d ~/writing</x-os.prompt>
+                <nav aria-label="Categories" class="text-[14px] leading-[1.9]">
+                    <a
+                        href="{{ route('prezet.index') }}"
+                        @class(['flex justify-between', 'text-accent font-bold' => ! $filtered])
+                        @if (! $filtered) aria-current="page" @endif
+                    >
+                        <span>~/writing</span>
+                        <span class="om-muted">{{ $total }}</span>
+                    </a>
+                    @foreach ($categories as $category => $count)
+                        @php($active = $currentCategory === $category)
+                        <a
+                            href="{{ route('prezet.index', ['category' => $category]) }}"
+                            @class(['flex justify-between', 'text-accent font-bold' => $active])
+                            @if ($active) aria-current="page" @endif
                         >
-                            {{ $year }}
-                        </span>
-                    </div>
-                </div>
-
-                <div class="mt-8 space-y-12 text-black dark:text-white">
-                    @foreach ($posts as $post)
-                        <x-prezet.article
-                            :article="$post"
-                            :author="config('prezet.authors.' . $post->frontmatter->author)"
-                        />
+                            <span><span class="om-muted font-normal">{{ $loop->last ? '└──' : '├──' }}</span> {{ $category }}/</span>
+                            <span class="om-muted">{{ $count }}</span>
+                        </a>
                     @endforeach
-                </div>
+                </nav>
+            </x-os.window>
+
+            {{-- Tags, most used first. --}}
+            <x-os.window label="Tags" sm>
+                <x-os.prompt>ls ~/writing --tags</x-os.prompt>
+                <nav aria-label="Tags" class="flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
+                    @foreach ($tags as $tag => $count)
+                        @php($active = $currentTag === $tag)
+                        <a
+                            href="{{ route('prezet.index', ['tag' => $tag]) }}"
+                            @class(['max-sm:flex max-sm:min-h-10 max-sm:items-center', 'text-accent font-bold' => $active])
+                            @if ($active) aria-current="page" @endif
+                        >
+                            {{ $tag }}<span class="om-muted font-normal"> {{ $count }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+            </x-os.window>
+
+            <section class="om-subscribe" aria-labelledby="subscribe-title">
+                <x-os.prompt class="text-meta">subscribe --every=2w</x-os.prompt>
+                <h2 id="subscribe-title" class="text-heading">What I built, what broke, what I learned.</h2>
+                <livewire:newsletter.subscribe variant="os" />
             </section>
-        @endforeach
-    </div>
-    <div class="my-12 sm:my-16 lg:my-20">
-        <x-newsletter.inline />
-    </div>
-</x-prezet.template>
+        </div>
+    </x-os.tiles>
+</x-os.layout>
