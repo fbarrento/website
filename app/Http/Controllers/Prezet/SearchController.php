@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Prezet;
 
 use Exception;
@@ -8,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Prezet\Prezet\Prezet;
 
-class SearchController
+final class SearchController
 {
     public function __invoke(Request $request): JsonResponse
     {

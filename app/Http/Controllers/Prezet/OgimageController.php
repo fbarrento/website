@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Prezet;
 
 use Illuminate\View\View;
 use Prezet\Prezet\Models\Document;
 
-class OgimageController
+final class OgimageController
 {
     public function __invoke(string $slug): View
     {

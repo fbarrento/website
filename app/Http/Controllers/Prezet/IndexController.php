@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Prezet;
 
 use Illuminate\Http\Request;
@@ -8,7 +10,7 @@ use Prezet\Prezet\Data\DocumentData;
 use Prezet\Prezet\Models\Document;
 use Prezet\Prezet\Prezet;
 
-class IndexController
+final class IndexController
 {
     public function __invoke(Request $request): View
     {

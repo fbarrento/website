@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -78,7 +80,7 @@ return [
                 'noreferrer' => 'external',
             ],
             'phiki' => [
-                'theme' => \Phiki\Theme\Theme::NightOwl,
+                'theme' => Phiki\Theme\Theme::NightOwl,
                 'with_wrapper' => false,
                 'with_gutter' => true,
             ],
@@ -143,29 +145,29 @@ return [
             'social_profiles' => [
                 'linkedin' => [
                     'url' => 'https://linkedin.com/in/fbarrento',
-                    'icon' => 'bi-linkedin'
+                    'icon' => 'bi-linkedin',
                 ],
                 'github' => [
                     'url' => 'https://github.com/fbarrento',
-                    'icon' => 'bi-github'
+                    'icon' => 'bi-github',
                 ],
                 'twitter' => [
                     'url' => 'https://twitter.com/fbarrento',
-                    'icon' => 'bi-twitter-x'
+                    'icon' => 'bi-twitter-x',
                 ],
                 'threads' => [
                     'url' => 'https://threads.net/@fbarrento',
-                    'icon' => 'bi-threads'
+                    'icon' => 'bi-threads',
                 ],
                 'youtube' => [
                     'url' => 'https://youtube.com/@FranciscoBarrento',
-                    'icon' => 'bi-youtube'
+                    'icon' => 'bi-youtube',
                 ],
                 'twitch' => [
                     'url' => 'https://twitch.tv/fbarrento',
-                    'icon' => 'bi-twitch'
+                    'icon' => 'bi-twitch',
                 ],
-            ]
+            ],
         ],
         'prezet' => [
             '@type' => 'Person',

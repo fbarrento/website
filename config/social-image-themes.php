@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'default' => [
         'background_horizontal' => 'linear-gradient(90deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)',
