@@ -1,5 +1,6 @@
 # barrento.dev on the ptbdynamic swarm. Deployed by Komodo (Stack "website"),
-# which provides SITE_HOST and APP_KEY from the platform repo and its secrets.
+# which provides SITE_HOST, APP_KEY and BREVO_API_KEY from the platform repo
+# and its secrets.
 services:
   web:
     image: ghcr.io/fbarrento/website:latest
@@ -8,6 +9,9 @@ services:
       APP_KEY: ${APP_KEY:?APP_KEY is required}
       APP_URL: https://${SITE_HOST:?SITE_HOST is required}
       LOG_LEVEL: info
+      SESSION_SECURE_COOKIE: "true"
+      # Newsletter signups (App\Services\Brevo). From Komodo's secrets.
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
     networks:
       - traefik-public
     deploy:
