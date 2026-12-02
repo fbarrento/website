@@ -32,6 +32,15 @@ services:
         traefik.http.routers.website.entrypoints: websecure
         traefik.http.routers.website.tls: "true"
         traefik.http.services.website.loadbalancer.server.port: "8080"
+        # www.<site> → <site>, permanent.
+        traefik.http.routers.website-www.rule: Host(`www.${SITE_HOST}`)
+        traefik.http.routers.website-www.entrypoints: websecure
+        traefik.http.routers.website-www.tls: "true"
+        traefik.http.routers.website-www.service: website
+        traefik.http.routers.website-www.middlewares: website-www
+        traefik.http.middlewares.website-www.redirectregex.regex: ^https?://www\.(.+)
+        traefik.http.middlewares.website-www.redirectregex.replacement: https://$${1}
+        traefik.http.middlewares.website-www.redirectregex.permanent: "true"
 
 networks:
   traefik-public:
