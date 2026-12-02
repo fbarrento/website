@@ -1,0 +1,38 @@
+# barrento.dev on the ptbdynamic swarm. Deployed by Komodo (Stack "website"),
+# which provides SITE_HOST and APP_KEY from the platform repo and its secrets.
+services:
+  web:
+    image: ghcr.io/fbarrento/website:latest
+    environment:
+      APP_NAME: barrento.dev
+      APP_KEY: ${APP_KEY:?APP_KEY is required}
+      APP_URL: https://${SITE_HOST:?SITE_HOST is required}
+      LOG_LEVEL: info
+    networks:
+      - traefik-public
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        monitor: 30s
+      rollback_config:
+        parallelism: 1
+        order: start-first
+      restart_policy:
+        condition: any
+        delay: 5s
+      resources:
+        limits:
+          memory: 512M
+      labels:
+        traefik.enable: "true"
+        traefik.http.routers.website.rule: Host(`${SITE_HOST}`)
+        traefik.http.routers.website.entrypoints: websecure
+        traefik.http.routers.website.tls: "true"
+        traefik.http.services.website.loadbalancer.server.port: "8080"
+
+networks:
+  traefik-public:
+    external: true
