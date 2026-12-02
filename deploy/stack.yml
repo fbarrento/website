@@ -1,6 +1,6 @@
-# barrento.dev on the ptbdynamic swarm. Deployed by Komodo (Stack "website"),
-# which provides SITE_HOST, APP_KEY and BREVO_API_KEY from the platform repo
-# and its secrets.
+# barrento.dev on the ptbdynamic swarm. Deployed by Komodo (Stack
+# "barrento-dev", declared in deploy/komodo.toml), with SITE_HOST from that
+# file and APP_KEY, BREVO_API_KEY from deploy/secrets.sops.env.
 services:
   web:
     image: ghcr.io/fbarrento/website:latest

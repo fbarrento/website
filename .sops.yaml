@@ -1,0 +1,10 @@
+# SOPS recipients for this repo's deploy secrets (ADR 0003 in ptbdynamic/platform).
+# - tenant deploy key barrento-dev: its private key sits only on the swarm
+#   managers, where the Stack's pre_deploy decrypts the file at deploy time
+# - platform age key: lets the platform owner edit the file
+#   (SOPS_AGE_KEY_CMD='secret-tool lookup service ptbdynamic name sops-age')
+creation_rules:
+  - path_regex: deploy/secrets\.sops\.env$
+    age: >-
+      age1hplgx2ak94cpwwdkeh4ax6sje35205rhxd0k76guseevlvd54cfqx6ef98,
+      age1zel6xmggethxcv6yvnjrmm982t4exghz549f59lnaxvcy8qdj57qppw820
