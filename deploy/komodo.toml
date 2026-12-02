@@ -1,0 +1,87 @@
+# Komodo resources of tenant barrento-dev (ADR 0003 in ptbdynamic/platform).
+# Applied by the Resource Sync "barrento-dev", which the platform declares in
+# komodo/tenants/barrento-dev.toml. That sync only sees resources tagged
+# "barrento-dev": everything here must carry the tag and the name prefix.
+# Shared resources (Swarm ptb-swarm, Builder mgmt-01, the fbarrento git and
+# ghcr.io accounts) belong to the platform and are referenced by name.
+#
+# A push to main runs the Procedure (GitHub webhook → hooks.bdynamic.pt/
+# listener/github/procedure/barrento-dev/main): apply this file, build the
+# image on mgmt-01, push it to GHCR, deploy the Stack.
+
+[[build]]
+name = "barrento-dev"
+tags = ["barrento-dev"]
+description = "barrento.dev image → ghcr.io/fbarrento/website"
+[build.config]
+builder = "mgmt-01"
+git_provider = "github.com"
+git_account = "fbarrento"
+repo = "fbarrento/website"
+branch = "main"
+image_name = "website"
+image_registry = [{ domain = "ghcr.io", account = "fbarrento" }]
+include_latest_tag = true
+include_commit_tag = true
+webhook_enabled = false
+labels = """
+org.opencontainers.image.source = https://github.com/fbarrento/website
+"""
+
+# deploy: the sync deploys it when it isn't running (e.g. a rebuilt swarm,
+# from the image already in GHCR), or its files or config changed.
+# Komodo stack names can't contain dots, hence barrento-dev. No `after`:
+# Traefik is a platform resource this sync doesn't see.
+[[stack]]
+name = "barrento-dev"
+tags = ["barrento-dev"]
+description = "barrento.dev on the swarm"
+deploy = true
+[stack.config]
+project_name = "barrento-dev"
+swarm = "ptb-swarm"
+git_provider = "github.com"
+git_account = "fbarrento"
+repo = "fbarrento/website"
+branch = "main"
+run_directory = "deploy"
+file_paths = ["stack.yml"]
+registry_provider = "ghcr.io"
+registry_account = "fbarrento"
+webhook_enabled = false
+# Non-secret settings only. Secrets live in secrets.sops.env (SOPS, edit with
+# `sops deploy/secrets.sops.env`), decrypted on the swarm manager right before
+# `docker stack deploy` with the tenant deploy key, into tmpfs. Komodo passes
+# the file to the deploy (track = false: it never reads or shows it), and
+# post_deploy removes it. Values are sourced by sh: no spaces or quotes.
+environment = """
+SITE_HOST=barrento.dev
+"""
+pre_deploy.command = "SOPS_AGE_KEY_FILE=/etc/komodo/sops/barrento-dev.agekey sops -d --input-type dotenv --output-type dotenv secrets.sops.env > /dev/shm/barrento-dev.env && ln -sf /dev/shm/barrento-dev.env .secrets.env"
+additional_env_files = [{ path = ".secrets.env", track = false }]
+post_deploy.command = "rm -f /dev/shm/barrento-dev.env .secrets.env"
+
+[[procedure]]
+name = "barrento-dev"
+tags = ["barrento-dev"]
+description = "Apply deploy/komodo.toml, build the barrento.dev image, then deploy it"
+[procedure.config]
+webhook_enabled = true
+
+[[procedure.config.stage]]
+name = "Sync"
+executions = [
+  { execution.type = "RunSync", execution.params.sync = "barrento-dev" },
+]
+
+[[procedure.config.stage]]
+name = "Build"
+executions = [
+  { execution.type = "RunBuild", execution.params.build = "barrento-dev" },
+]
+
+[[procedure.config.stage]]
+name = "Deploy"
+executions = [
+  { execution.type = "DeployStack", execution.params.stack = "barrento-dev" },
+]
