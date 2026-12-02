@@ -54,10 +54,11 @@ jobs:
         run: |
           set -e
           for path in / /blog /projects; do
-            code=$(curl -s -o /tmp/page -w '%{http_code}' -H 'X-Forwarded-Proto: https' "http://localhost:8080$path")
+            code=$(curl -s -o /tmp/page -w '%{http_code}' -H 'Host: next.barrento.dev' -H 'X-Forwarded-Proto: https' "http://localhost:8080$path")
             echo "$path $code"; [ "$code" = 200 ]
           done
           # Asset URLs must be https behind the proxy (trusted X-Forwarded-Proto).
+          grep -oE '(src|href)="[^"]*/build/[^"]*"' /tmp/page | head -3
           grep -q 'https://next.barrento.dev/build/' /tmp/page
 
       - name: Logs
