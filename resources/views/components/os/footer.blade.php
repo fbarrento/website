@@ -13,7 +13,7 @@
         ['label' => 'projects/', 'href' => route('projects'), 'class' => 'is-dir'],
         ['label' => 'about.md', 'href' => route('prezet.page', 'about'), 'class' => null],
         ['label' => 'sponsor.md', 'href' => route('prezet.page', 'sponsor'), 'class' => null],
-        ['label' => 'subscribe*', 'href' => route('home').'#subscribe', 'class' => 'is-exec'],
+        ['label' => 'subscribe*', 'href' => route('prezet.page', 'subscribe'), 'class' => 'is-exec'],
     ];
 @endphp
 

@@ -25,7 +25,7 @@
                     <a href="{{ route('projects') }}" class="is-dir max-sm:flex max-sm:min-h-10 max-sm:items-center">projects/</a>
                     <a href="{{ route('prezet.page', 'about') }}" class="max-sm:flex max-sm:min-h-10 max-sm:items-center">about.md</a>
                     <a href="{{ route('prezet.page', 'sponsor') }}" class="max-sm:flex max-sm:min-h-10 max-sm:items-center">sponsor.md</a>
-                    <a href="#subscribe" class="is-exec max-sm:flex max-sm:min-h-10 max-sm:items-center">subscribe*</a>
+                    <a href="{{ route('prezet.page', 'subscribe') }}" class="is-exec max-sm:flex max-sm:min-h-10 max-sm:items-center">subscribe*</a>
                 </nav>
             </div>
             <x-os.prompt class="mt-1.5">fastfetch</x-os.prompt>

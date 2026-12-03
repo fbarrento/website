@@ -84,3 +84,24 @@ it('lists the about page in the launcher', function (): void {
     $this->get(route('prezet.page', ['slug' => 'about']))
         ->assertSee('cat ~/about.md');
 });
+
+it('renders the subscribe page with the form and the latest posts beside it', function (): void {
+    writeDocument('subscribe', 'content/pages/subscribe.md', ['title' => 'Subscribe', 'slug' => 'subscribe', 'contentType' => 'page'], "Every **two weeks**.\n");
+    writeDocument('a-post', 'content/articles/a-post.md', ['title' => 'A post worth reading']);
+
+    $this->get(route('prezet.page', ['slug' => 'subscribe']))
+        ->assertOk()
+        ->assertSee('nvim ~/subscribe.md')
+        ->assertSee('<strong>two weeks</strong>', false)
+        ->assertSeeInOrder(['subscribe --every=2w', 'What I built, what broke, what I learned.', 'email&gt;', '[ enter ]', 'ls -t ~/writing | head -1', 'A post worth reading'], false)
+        ->assertDontSee('aria-current="page"', false);
+});
+
+it('leaves out the latest posts on the subscribe page when there are none', function (): void {
+    writeDocument('subscribe', 'content/pages/subscribe.md', ['title' => 'Subscribe', 'slug' => 'subscribe', 'contentType' => 'page']);
+
+    $this->get(route('prezet.page', ['slug' => 'subscribe']))
+        ->assertOk()
+        ->assertSee('[ enter ]')
+        ->assertDontSee('ls -t ~/writing');
+});

@@ -35,7 +35,7 @@ it('lists the site under ls ~', function (): void {
             'href="'.route('projects').'"', 'projects/',
             'href="'.route('prezet.page', 'about').'"', 'about.md',
             'href="'.route('prezet.page', 'sponsor').'"', 'sponsor.md',
-            'href="#subscribe"', 'subscribe*',
+            'href="'.route('prezet.page', 'subscribe').'"', 'subscribe*',
             'fastfetch',
         ], false);
 });

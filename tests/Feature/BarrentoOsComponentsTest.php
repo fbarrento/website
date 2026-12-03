@@ -146,7 +146,7 @@ it('lists elsewhere, the site and the stack in the footer', function (): void {
             'href="'.route('projects').'"', 'projects/',
             'href="'.route('prezet.page', 'about').'"', 'about.md',
             'href="'.route('prezet.page', 'sponsor').'"', 'sponsor.md',
-            'href="'.route('home').'#subscribe"', 'subscribe*',
+            'href="'.route('prezet.page', 'subscribe').'"', 'subscribe*',
         ], false)
         ->assertSeeInOrder(['uname -a', 'laravel · prezet · livewire', 'omarchy ↗', ':wq', 'made in portugal'], false);
 });
