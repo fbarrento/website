@@ -8,7 +8,11 @@ ARG NODE_IMAGE=node:22.23.5-bookworm-slim
 
 FROM ${PHP_IMAGE} AS base
 USER root
-RUN install-php-extensions gd
+# opentelemetry: hooks for the Laravel auto-instrumentation (composer package
+# open-telemetry/opentelemetry-auto-laravel); protobuf: fast OTLP encoding,
+# same version as google/protobuf in composer.lock. Tracing stays off unless
+# OTEL_PHP_AUTOLOAD_ENABLED is set, which only deploy/stack.yml does.
+RUN install-php-extensions gd opentelemetry-1.5.0 protobuf-5.36.2
 USER www-data
 
 # PHP dependencies, without dev packages.
