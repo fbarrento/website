@@ -12,6 +12,9 @@ on:
       - package-lock.json
       - bootstrap/**
       - config/**
+      - app/**
+      - routes/**
+      - resources/**
       - .github/workflows/image.yml
 
 permissions:
@@ -60,6 +63,21 @@ jobs:
           # Asset URLs must be https behind the proxy (trusted X-Forwarded-Proto).
           grep -oE '(src|href)="[^"]*/build/[^"]*"' /tmp/page | head -3
           grep -q 'https://next.barrento.dev/build/' /tmp/page
+
+      # Prezet images go through PHP (ImageController); a wrong Content-Length
+      # made FrankenPHP cut them off. The whole image must arrive.
+      - name: Images arrive whole
+        run: |
+          set -e
+          for path in /img/francisco.webp /img/francisco-with-trevo.webp; do
+            curl -fsS -D /tmp/headers -o /tmp/img -H 'Host: next.barrento.dev' -H 'X-Forwarded-Proto: https' "http://localhost:8080$path"
+            size=$(stat -c %s /tmp/img)
+            declared=$(grep -i '^content-length:' /tmp/headers | tr -dc '0-9')
+            echo "$path: $size bytes, Content-Length ${declared:-none}, $(file -b /tmp/img)"
+            [ "$size" -gt 1000 ]
+            [ -z "$declared" ] || [ "$declared" = "$size" ]
+            file -b /tmp/img | grep -q 'Web/P image'
+          done
 
       # Tracing as deploy/stack.yml configures it, against a stand-in for the
       # platform's OTLP gateway (alias alloy, port 4318) that keeps each POST.

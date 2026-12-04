@@ -10,7 +10,7 @@
         'title' => $author['name'] ?? config('app.name', 'Laravel'),
         'description' => $about?->frontmatter->excerpt ?? 'Personal website and blog',
         'url' => route('home'),
-        'image' => '/storage/images/francisco.webp',
+        'image' => '/img/francisco.webp',
     ])
 
     {{-- The desktop: one viewport tall under the bar. Dwindle: terminal left, writing and now.log right. --}}
