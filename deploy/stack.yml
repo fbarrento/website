@@ -12,8 +12,24 @@ services:
       SESSION_SECURE_COOKIE: "true"
       # Newsletter signups (App\Services\Brevo). From Komodo's secrets.
       BREVO_API_KEY: ${BREVO_API_KEY:-}
+      # Traces (ADR 0004 in ptbdynamic/platform): the platform's OTLP gateway
+      # on the observability network. It samples (errors, > 1 s, 10 %), so
+      # the app keeps every span and follows Traefik's sampling decision.
+      OTEL_PHP_AUTOLOAD_ENABLED: "true"
+      OTEL_SERVICE_NAME: barrento-dev
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=production
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://alloy:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_TRACES_SAMPLER: parentbased_always_on
+      # Docker's health check hits /up every few seconds: no trace for it.
+      OTEL_PHP_EXCLUDED_URLS: ^/up$$
     networks:
       - traefik-public
+      - observability
     deploy:
       replicas: 2
       update_config:
@@ -48,4 +64,6 @@ services:
 
 networks:
   traefik-public:
+    external: true
+  observability:
     external: true

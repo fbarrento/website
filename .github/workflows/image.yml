@@ -61,6 +61,56 @@ jobs:
           grep -oE '(src|href)="[^"]*/build/[^"]*"' /tmp/page | head -3
           grep -q 'https://next.barrento.dev/build/' /tmp/page
 
+      # Tracing as deploy/stack.yml configures it, against a stand-in for the
+      # platform's OTLP gateway (alias alloy, port 4318) that keeps each POST.
+      - name: Traces reach the OTLP endpoint
+        run: |
+          set -e
+          docker network create otel
+          mkdir -p /tmp/otlp
+          docker run -d --name alloy --network otel -v /tmp/otlp:/out python:3.13-alpine python -c '
+          import http.server, time
+          class H(http.server.BaseHTTPRequestHandler):
+              def do_POST(self):
+                  body = self.rfile.read(int(self.headers["Content-Length"]))
+                  name = self.path.strip(chr(47)).replace(chr(47), chr(95))
+                  open(f"/out/{name}-{time.time_ns()}", "wb").write(body)
+                  self.send_response(200); self.send_header("Content-Type", "application/x-protobuf"); self.end_headers()
+          http.server.HTTPServer(("", 4318), H).serve_forever()'
+          # The same OTEL_* settings as deploy/stack.yml.
+          env=$(sed -n 's/^ *\(OTEL_[A-Z_]*\): *\(.*\)$/\1=\2/p' deploy/stack.yml | sed 's/"//g; s/\$\$/$/')
+          echo "$env"
+          echo "$env" > /tmp/otel.env
+          key="base64:$(openssl rand -base64 32)"
+          docker run -d --name traced --network otel -p 8081:8080 --env-file /tmp/otel.env \
+            -e APP_KEY="$key" -e APP_URL=https://next.barrento.dev -e APP_NAME=barrento.dev \
+            website:ci
+          for i in $(seq 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' traced)" = healthy ] && break
+            sleep 2
+          done
+          sleep 3; sudo rm -f /tmp/otlp/*   # anything from start-up and health checks
+          curl -fsS -o /dev/null -H 'Host: next.barrento.dev' -H 'X-Forwarded-Proto: https' http://localhost:8081/up
+          trace=$(openssl rand -hex 16)
+          curl -fsS -o /dev/null -w 'page %{http_code} in %{time_total}s\n' \
+            -H 'Host: next.barrento.dev' -H 'X-Forwarded-Proto: https' \
+            -H "traceparent: 00-$trace-$(openssl rand -hex 8)-01" http://localhost:8081/blog
+          sleep 3
+          ls -l /tmp/otlp
+          sudo python3 - "$trace" <<'PY'
+          import glob, sys
+          bodies = [open(f, "rb").read() for f in glob.glob("/tmp/otlp/v1_traces-*")]
+          data = b"".join(bodies)
+          assert bodies, "no OTLP export at all"
+          assert bytes.fromhex(sys.argv[1]) in data, "the request's trace id (from traceparent) is missing"
+          assert b"barrento-dev" in data, "service.name barrento-dev is missing"
+          assert b"/up" not in data, "/up was traced despite OTEL_PHP_EXCLUDED_URLS"
+          print(f"{len(bodies)} export(s), {len(data)} bytes, trace {sys.argv[1]} present")
+          PY
+
       - name: Logs
         if: always()
-        run: docker logs web 2>&1 | tail -50
+        run: |
+          docker logs web 2>&1 | tail -50
+          docker logs traced 2>&1 | tail -30 || true
+          docker logs alloy 2>&1 | tail -20 || true
