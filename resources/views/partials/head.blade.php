@@ -27,7 +27,7 @@
 
 <x-prezet.meta />
 
-<link rel="icon" href="/storage/images/francisco.webp" type="image/webp" />
+<link rel="icon" href="/img/francisco.webp" type="image/webp" />
 <link rel="alternate" type="application/atom+xml" title="News" href="/feed" />
 
 <!-- Scripts -->
