@@ -22,3 +22,4 @@ storage/framework/views/*
 bootstrap/cache/*.php
 Dockerfile
 deploy
+.platform

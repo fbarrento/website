@@ -1,0 +1,29 @@
+# Values for the ptbdynamic platform's app chart (ptbdynamic/platform:
+# gitops/charts/app/values.yaml), read by Argo CD's Application
+# barrento-dev-production (tenant barrento-dev). "image" changes only when
+# the PR "Promote to production" from the branch promote/production is
+# merged (the build keeps that branch at its newest digest); don't edit it by
+# hand. The tenant has production only, so .platform/staging.yaml, which the
+# build also writes, isn't deployed.
+
+replicas: 2
+
+# Non-secret environment. DB_* (Secret db; the app uses no database at run
+# time, only the migrations), APP_KEY (Secret app-key), BREVO_API_KEY
+# (OpenBao tenants/barrento-dev/app, Secret app) and the Valkey user (Secret
+# cache) come from the platform.
+env:
+  APP_NAME: barrento.dev
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: https://barrento.dev
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: info
+  SESSION_DRIVER: cookie
+  SESSION_SECURE_COOKIE: "true"
+  CACHE_STORE: file
+  QUEUE_CONNECTION: sync
+
+resources:
+  requests: {cpu: 50m, memory: 128Mi}
+  limits: {memory: 512Mi}
