@@ -20,7 +20,7 @@
         "prettier": "^3.10.1",
         "prettier-plugin-blade": "^2.1.21",
         "prettier-plugin-tailwindcss": "^0.8.1",
-        "puppeteer": "^25.19.0",
+        "puppeteer": "^26.0.0",
         "tailwindcss": "^4.3.5",
         "vite": "^8.4.0",
         "vite-plugin-watch-and-run": "^1.8.5"
