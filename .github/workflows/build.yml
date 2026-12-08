@@ -1,15 +1,15 @@
 # Build and deploy on the ptbdynamic platform (tenant barrento-dev; the
 # platform's tenants/barrento-dev/tenant.yaml, ADR 0013). From the platform's
-# tenant-repo template v4.0.0 (templates/tenant-repo/.github/workflows/build.yml),
+# tenant-repo template v4.2.0 (templates/tenant-repo/.github/workflows/build.yml),
 # with the registry identity passed as inputs: this repo is outside
 # ptbdynamic, so the platform doesn't set its Actions variables, and its
 # federated identity is its own (infra/tenants/registry.tf). Neither value is
 # secret.
 #
 # It calls the platform's shared build workflow, which builds, scans and
-# signs the image, writes its digest to .platform/staging.yaml (unused: this
-# tenant has production only) and force-pushes the branch promote/production
-# with the same digest for .platform/production.yaml. Merging the PR
+# signs the image and force-pushes the branch promote/production with its
+# digest for .platform/production.yaml. This tenant has production only, so
+# the call passes staging: false and no .platform/staging.yaml is written. Merging the PR
 # "Promote to production" from that branch deploys it; a person opens it.
 #
 # The platform pins the call: the registry and the cluster accept only images
@@ -31,10 +31,11 @@ permissions: {}
 jobs:
   build:
     permissions:
-      contents: write # the digest commit to .platform/staging.yaml, the promotion branch
+      contents: write # the promotion branch
       pull-requests: read # is the PR "Promote to production" open?
       id-token: write # tailnet, registry and Sigstore logins
-    uses: ptbdynamic/build-workflow/.github/workflows/build.yml@22585c433b42a6b5e608426a149e710f7dced95e # v4.0.0
+    uses: ptbdynamic/build-workflow/.github/workflows/build.yml@90205df0d57347eacb98a45859efa6fe9eddef6a # v4.2.0
     with:
+      staging: false # production only (the platform's tenant file)
       registry-tailscale-client-id: T8gJjTTjmK11CNTRL-kF3B1sTwMp11CNTRL
       registry-tailscale-audience: api.tailscale.com/T8gJjTTjmK11CNTRL-kF3B1sTwMp11CNTRL
