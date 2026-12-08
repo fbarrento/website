@@ -1,0 +1,40 @@
+# Build and deploy on the ptbdynamic platform (tenant barrento-dev; the
+# platform's tenants/barrento-dev/tenant.yaml, ADR 0013). From the platform's
+# tenant-repo template v4.0.0 (templates/tenant-repo/.github/workflows/build.yml),
+# with the registry identity passed as inputs: this repo is outside
+# ptbdynamic, so the platform doesn't set its Actions variables, and its
+# federated identity is its own (infra/tenants/registry.tf). Neither value is
+# secret.
+#
+# It calls the platform's shared build workflow, which builds, scans and
+# signs the image, writes its digest to .platform/staging.yaml (unused: this
+# tenant has production only) and force-pushes the branch promote/production
+# with the same digest for .platform/production.yaml. Merging the PR
+# "Promote to production" from that branch deploys it; a person opens it.
+#
+# The platform pins the call: the registry and the cluster accept only images
+# built by that workflow at a SHA listed in ptbdynamic/platform
+# gitops/shared-build.yaml, run for this repo's main. Changing the SHA gives
+# images the cluster refuses.
+name: build
+
+on:
+  push:
+    branches: [main]
+    # The digest commit and the promotion PR's merge touch only .platform/,
+    # so they don't start another build.
+    paths-ignore: ['.platform/**']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    permissions:
+      contents: write # the digest commit to .platform/staging.yaml, the promotion branch
+      pull-requests: read # is the PR "Promote to production" open?
+      id-token: write # tailnet, registry and Sigstore logins
+    uses: ptbdynamic/build-workflow/.github/workflows/build.yml@22585c433b42a6b5e608426a149e710f7dced95e # v4.0.0
+    with:
+      registry-tailscale-client-id: T8gJjTTjmK11CNTRL-kF3B1sTwMp11CNTRL
+      registry-tailscale-audience: api.tailscale.com/T8gJjTTjmK11CNTRL-kF3B1sTwMp11CNTRL
