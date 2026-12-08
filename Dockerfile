@@ -1,51 +1,103 @@
-# syntax=docker/dockerfile:1
-# Production image for barrento.dev: serversideup/php FrankenPHP (HTTP on 8080,
-# runs as www-data, health check on HEALTHCHECK_PATH). Built by Komodo on the
-# ptbdynamic platform and pushed to ghcr.io/fbarrento/website.
+# barrento.dev's image, from the ptbdynamic tenant-repo template v2.0.1
+# (ptbdynamic/platform, templates/tenant-repo/Dockerfile). Changed from the
+# template, marked "barrento.dev" below: the extensions gd, opentelemetry and
+# protobuf; Vite needs the vendor tree (Tailwind scans Blade views in
+# vendor/); the Prezet index (SQLite) is built from the markdown in the image.
+# Keep the contract below, which the platform's app chart relies on.
+#
+# Contract (gitops/charts/app):
+#   - linux/arm64, built by .github/workflows/build.yml
+#   - serves HTTP on port 8080, answers GET /up when healthy (Laravel's default)
+#   - runs as user 33 (www-data) with no capabilities, no privilege escalation
+#   - "php artisan migrate --force" works with the same image and environment
+#   - configuration and secrets come from the environment at run time (DB_*,
+#     APP_KEY and the rest), never baked in
+#
+# Base images are pinned by digest. Bump the tag and the digest together.
+#
+# Debian's security fixes are applied at build time (apt-get upgrade in the
+# php stage), because the build's scan fails on any fixable critical or high
+# CVE and the pinned base image goes stale between its own releases: on 8 Dec
+# 2026 Debian's fixes made 128 of them fixable in the 3 Dec image, and no
+# newer one existed (docs/gotchas/containers/base-image-cves-between-releases.md).
+# The trade-off: the image is no longer reproducible from the base digest
+# alone; two builds a day apart can contain different Debian packages. The
+# base digest still fixes everything else, the build log lists what was
+# upgraded, and the SBOM attached to each image records what it contains.
+# Headers and compilers (-dev packages) are needed only to build the PHP
+# extensions, so they are purged after, which also removes their CVEs
+# (linux-libc-dev alone carries most of them); a check then fails the build
+# if an extension no longer loads.
 
-ARG PHP_IMAGE=serversideup/php:8.4-frankenphp-v5.2.2
-ARG NODE_IMAGE=node:22.23.5-bookworm-slim
+ARG FRANKENPHP_IMAGE=dunglas/frankenphp:1.14.1-php8.4.28-trixie@sha256:0cc79768c49b8e9a7696cdc7acce50357bb9f8b97bf75bdeedebf9b740b2a39a
+ARG COMPOSER_IMAGE=composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365
+ARG NODE_IMAGE=node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
 
-FROM ${PHP_IMAGE} AS base
-USER root
-# opentelemetry: hooks for the Laravel auto-instrumentation (composer package
-# open-telemetry/opentelemetry-auto-laravel); protobuf: fast OTLP encoding,
-# same version as google/protobuf in composer.lock. Tracing stays off unless
-# OTEL_PHP_AUTOLOAD_ENABLED is set, which only deploy/stack.yml does.
-RUN install-php-extensions gd opentelemetry-1.5.0 protobuf-5.36.2
-USER www-data
+FROM ${COMPOSER_IMAGE} AS composer
+
+# PHP with the extensions the app needs. Same base for building and running,
+# so Composer resolves against the extensions that will really be there.
+FROM ${FRANKENPHP_IMAGE} AS php
+# barrento.dev: gd; opentelemetry (open-telemetry/opentelemetry-auto-laravel
+# needs it; tracing stays off unless OTEL_PHP_AUTOLOAD_ENABLED is set);
+# protobuf, the version of google/protobuf in composer.lock.
+RUN install-php-extensions bcmath intl opcache pcntl pdo_pgsql redis-6.2.0 zip gd opentelemetry-1.5.0 protobuf-5.36.2
+RUN set -eux; \
+    apt-get update; \
+    apt-get upgrade -y --no-install-recommends; \
+    dev=$(dpkg-query -W -f '${db:Status-Abbrev} ${binary:Package}\n' | awk '$1 == "ii" {print $2}' \
+        | grep -E -- '-dev(:[a-z0-9]+)?$|^(gcc|g\+\+|cpp|make|autoconf|pkgconf|pkg-config|re2c|bison|libtool)(-[0-9]+)?(:[a-z0-9]+)?$' || true); \
+    if [ -n "$dev" ]; then apt-get purge -y --auto-remove $dev; fi; \
+    rm -rf /var/lib/apt/lists/*; \
+    php -r 'foreach (["bcmath", "intl", "Zend OPcache", "pcntl", "pdo_pgsql", "pdo_sqlite", "redis", "zip", "gd", "opentelemetry", "protobuf"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, "missing PHP extension $e\n"); exit(1); } }'; \
+    frankenphp version
+COPY --from=composer /usr/bin/composer /usr/bin/composer
 
 # PHP dependencies, without dev packages.
-FROM base AS vendor
-COPY --chown=www-data:www-data composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-autoloader --no-scripts
+FROM php AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts --no-autoloader
 
-# Vite assets. Tailwind scans Blade views in vendor/, so it needs the vendor tree.
+# Front-end assets, when the app has any (Vite writes public/build).
+# barrento.dev: Tailwind scans Blade views in vendor/, so it needs the vendor
+# tree.
 FROM ${NODE_IMAGE} AS assets
 WORKDIR /app
-ENV PUPPETEER_SKIP_DOWNLOAD=true
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
 COPY . .
-COPY --from=vendor /var/www/html/vendor ./vendor
-RUN npm run build
+COPY --from=vendor /app/vendor ./vendor
+RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund && npm run build; \
+    else mkdir -p public/build; fi
 
-FROM base
-ENV PHP_OPCACHE_ENABLE=1 \
-    HEALTHCHECK_PATH=/up \
-    AUTORUN_ENABLED=true \
-    AUTORUN_LARAVEL_MIGRATION=false \
-    APP_ENV=production \
-    APP_DEBUG=false \
-    LOG_CHANNEL=stderr \
-    SESSION_DRIVER=cookie \
-    CACHE_STORE=file \
-    QUEUE_CONNECTION=sync
-COPY --chown=www-data:www-data --from=vendor /var/www/html/vendor ./vendor
-COPY --chown=www-data:www-data . .
-COPY --chown=www-data:www-data --from=assets /app/public/build ./public/build
-# The Prezet index (SQLite) is built from the markdown in the image, so the
-# container needs no volume: every replica carries the same content.
+FROM php AS app
+WORKDIR /app
+ENV APP_ENV=production \
+    LOG_CHANNEL=stderr
+# The code stays owned by root, read-only to the app; only storage/ and
+# bootstrap/cache/ are the app's to write.
+COPY . .
+COPY --from=vendor /app/vendor ./vendor
+COPY --from=assets /app/public/build ./public/build
+# barrento.dev: the Prezet index (SQLite, database/prezet.sqlite) is built
+# from the markdown in the image, so the app needs no volume and every
+# replica carries the same content; it is only read at run time.
 RUN composer dump-autoload --no-dev --optimize --classmap-authoritative \
- && touch database/prezet.sqlite \
- && php artisan prezet:index --fresh
+    && php artisan package:discover --ansi \
+    && rm /usr/bin/composer \
+    && setcap -r /usr/local/bin/frankenphp \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && touch database/prezet.sqlite \
+    && php artisan prezet:index --fresh \
+    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views \
+        storage/logs bootstrap/cache /config/caddy /data/caddy \
+    && chown -R 33:33 storage bootstrap/cache /config /data
+
+# The base image gives /usr/local/bin/frankenphp the file capability
+# cap_net_bind_service (effective). With every capability dropped and no
+# privilege escalation, as the app chart runs it, the kernel refuses to exec
+# such a file ("operation not permitted"). Port 8080 doesn't need it, so the
+# RUN above removes it.
+USER 33:33
+EXPOSE 8080
+# Classic mode (one request per PHP run, like php-fpm): no Octane needed.
+CMD ["frankenphp", "php-server", "--listen", ":8080", "--root", "/app/public"]
